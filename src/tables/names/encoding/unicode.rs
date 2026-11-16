@@ -14,13 +14,13 @@ pub fn decode(data: &[u8], encoding_id: EncodingID) -> Option<String> {
 }
 
 pub fn decode_utf16(data: &[u8]) -> Option<String> {
-    if data.len() % 2 != 0 {
+    let (chunks, remainder) = data.as_chunks::<2>();
+    if !remainder.is_empty() {
         return None;
     }
-    let data = data
-        .chunks_exact(2)
-        .map(TryInto::try_into)
-        .map(std::result::Result::unwrap)
+    let data = chunks
+        .iter()
+        .copied()
         .map(u16::from_be_bytes)
         .collect::<Vec<_>>();
     String::from_utf16(&data).ok()

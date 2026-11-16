@@ -69,13 +69,13 @@ impl FontHeader {
     pub fn checksum<T: crate::tape::Read>(tape: &mut T) -> Result<u32> {
         let mut data = vec![];
         tape.read_to_end(&mut data)?;
-        if data.len() % 4 != 0 {
+        let (chunks, remainder) = data.as_chunks::<4>();
+        if !remainder.is_empty() {
             raise!("found a malformed table layout");
         }
-        let sum = data
-            .chunks_exact(4)
-            .map(TryInto::try_into)
-            .map(std::result::Result::unwrap)
+        let sum = chunks
+            .iter()
+            .copied()
             .map(u32::from_be_bytes)
             .fold(0u32, |sum, value| sum.wrapping_add(value));
         Ok(Self::CHECKSUM_ADJUSTMENT.wrapping_sub(sum))
