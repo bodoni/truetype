@@ -311,9 +311,11 @@ impl Encoding6 {
 
 impl Encoding12 {
     /// Return the characters.
-    #[inline]
     pub fn characters<T: From<u32>>(&self) -> Vec<(T, T)> {
-        Default::default()
+        self.groups
+            .iter()
+            .map(|group| (T::from(group.start_code), T::from(group.end_code)))
+            .collect()
     }
 
     /// Return the mapping.

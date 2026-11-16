@@ -61,6 +61,39 @@ fn encoding_format6() {
 }
 
 #[test]
+fn encoding_format12() {
+    use truetype::tables::character_mapping::{CharacterMapping, Encoding};
+
+    let table = ok!(CharacterMapping::read(&mut setup!(MPlus2P, "cmap")));
+    let tables = &table.encodings;
+    assert!(tables.len() == 6);
+    for index in [1, 5] {
+        match &tables[index] {
+            &Encoding::Format12(ref table) => {
+                assert!(table.group_count == 3849);
+                assert!(table.groups.len() == 3849);
+                let characters = table.characters::<u32>();
+                assert!(characters.len() == 3849);
+                assert!(characters[0] == (32, 126));
+                assert!(characters[3848] == (983040, 983040));
+                assert!(characters.iter().all(|(start, end)| start <= end));
+                assert!(characters.windows(2).all(|pair| pair[0].1 < pair[1].0));
+                let mut codes = characters
+                    .into_iter()
+                    .flat_map(|(start, end)| start..=end)
+                    .collect::<Vec<_>>();
+                assert!(codes.len() == 8545);
+                let mut other = table.mapping::<u32>().into_keys().collect::<Vec<_>>();
+                codes.sort();
+                other.sort();
+                assert!(codes == other);
+            }
+            _ => unreachable!(),
+        }
+    }
+}
+
+#[test]
 fn encoding_formats() {
     use truetype::tables::character_mapping::{CharacterMapping, Encoding};
 
