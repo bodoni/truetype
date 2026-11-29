@@ -2,6 +2,7 @@
 //!
 //! [1]: https://learn.microsoft.com/en-us/typography/opentype/spec/glyf
 
+use crate::tables::font_header::FontHeader;
 use crate::tables::glyph_mapping::GlyphMapping;
 use crate::{q16, GlyphID, Result};
 
@@ -357,4 +358,47 @@ impl crate::walue::Read<'static> for Options {
             Ok(Options::None)
         }
     }
+}
+
+/// Join the raw data of individual glyphs into glyph data.
+pub fn join<T, U>(header: &FontHeader, glyphs: T) -> Result<(Vec<u8>, GlyphMapping)>
+where
+    T: IntoIterator<Item = U>,
+    U: AsRef<[u8]>,
+{
+    let mut data = vec![];
+    let mut sizes = vec![];
+    for glyph in glyphs {
+        let glyph = glyph.as_ref();
+        data.extend_from_slice(glyph);
+        let mut size = glyph.len();
+        if header.glyph_mapping_format == 0 && size % 2 != 0 {
+            data.push(0);
+            size += 1;
+        }
+        sizes.push(size);
+    }
+    let mapping = GlyphMapping::from_sizes(header, sizes)?;
+    Ok((data, mapping))
+}
+
+/// Split glyph data into the raw data of individual glyphs.
+pub fn split<'l>(data: &'l [u8], mapping: &GlyphMapping) -> Result<Vec<&'l [u8]>> {
+    let offsets: Vec<usize> = match mapping {
+        GlyphMapping::HalfOffsets(offsets) => {
+            offsets.iter().map(|&offset| 2 * offset as usize).collect()
+        }
+        GlyphMapping::Offsets(offsets) => offsets.iter().map(|&offset| offset as usize).collect(),
+    };
+    if offsets.is_empty() {
+        raise!("found a malformed glyph-to-location mapping");
+    }
+    let mut glyphs = Vec::with_capacity(offsets.len() - 1);
+    for (i, pair) in offsets.windows(2).enumerate() {
+        if pair[0] > pair[1] || pair[1] > data.len() {
+            raise!("found a malformed glyph-to-location mapping at index {}", i);
+        }
+        glyphs.push(&data[pair[0]..pair[1]]);
+    }
+    Ok(glyphs)
 }

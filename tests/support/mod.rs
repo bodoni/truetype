@@ -132,6 +132,20 @@ impl Fixture {
     }
 }
 
+#[allow(dead_code)]
+pub fn read(fixture: Fixture, table: &str) -> Vec<u8> {
+    use truetype::tables::Offsets;
+    use truetype::tape::Read;
+    use truetype::Tag;
+
+    let mut file = setup(fixture, None);
+    let offsets: Offsets = ok!(file.take());
+    let tag = ok!(Tag::from_str(table));
+    let record = ok!(offsets.records.iter().find(|record| record.tag == tag));
+    ok!(file.jump(record.offset as u64));
+    ok!(file.take_bytes(record.size as usize))
+}
+
 pub fn setup(fixture: Fixture, table: Option<&str>) -> File {
     use std::io::{Seek, SeekFrom};
 

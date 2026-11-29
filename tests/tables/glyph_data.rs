@@ -3,6 +3,37 @@ mod open_sans {
     use truetype::walue::Read as WalueRead;
 
     #[test]
+    fn join() {
+        use truetype::tables::glyph_data::{join, split};
+        use truetype::tables::GlyphMapping;
+
+        let (header, mapping, data) = raw();
+        let glyphs = ok!(split(&data, &mapping));
+
+        let (other_data, other_mapping) = ok!(join(&header, &glyphs));
+        assert_eq!(other_data, data);
+        assert_eq!(other_mapping, mapping);
+
+        let glyphs = glyphs
+            .iter()
+            .enumerate()
+            .map(|(i, glyph)| if i % 2 == 0 { glyph } else { &[][..] })
+            .collect::<Vec<_>>();
+        let (other_data, other_mapping) = ok!(join(&header, &glyphs));
+        assert!(other_data.len() < data.len());
+        assert_eq!(ok!(split(&other_data, &other_mapping)), glyphs);
+
+        let mut other = header;
+        other.glyph_mapping_format = 1;
+        let (other_data, other_mapping) = ok!(join(&other, [&[1, 2, 3][..], &[], &[4]]));
+        assert_eq!(other_data, [1, 2, 3, 4]);
+        assert_eq!(other_mapping, GlyphMapping::Offsets(vec![0, 3, 3, 4]));
+        let (other_data, other_mapping) = ok!(join(&header, [&[1, 2, 3][..], &[], &[4]]));
+        assert_eq!(other_data, [1, 2, 3, 0, 4, 0]);
+        assert_eq!(other_mapping, GlyphMapping::HalfOffsets(vec![0, 2, 2, 3]));
+    }
+
+    #[test]
     fn read() {
         use truetype::tables::glyph_data::Description;
         use truetype::tables::{FontHeader, GlyphData, GlyphMapping, MaximumProfile};
@@ -24,6 +55,50 @@ mod open_sans {
             }
             _ => unreachable!(),
         }
+    }
+
+    #[test]
+    fn split() {
+        use truetype::tables::glyph_data::split;
+        use truetype::tables::GlyphMapping;
+
+        let (_, mapping, data) = raw();
+        let glyphs = ok!(split(&data, &mapping));
+        assert_eq!(glyphs.len(), 938);
+        assert_eq!(
+            glyphs
+                .iter()
+                .take(6)
+                .map(|glyph| glyph.len())
+                .collect::<Vec<_>>(),
+            [54, 0, 0, 0, 92, 58],
+        );
+        assert_eq!(
+            glyphs.iter().map(|glyph| glyph.len()).sum::<usize>(),
+            data.len()
+        );
+
+        assert!(split(&data[..100], &mapping).is_err());
+        assert!(split(&data, &GlyphMapping::HalfOffsets(vec![])).is_err());
+        assert!(split(&data, &GlyphMapping::HalfOffsets(vec![2, 1])).is_err());
+    }
+
+    fn raw() -> (
+        truetype::tables::FontHeader,
+        truetype::tables::GlyphMapping,
+        Vec<u8>,
+    ) {
+        use truetype::tables::{FontHeader, GlyphMapping, MaximumProfile};
+
+        use crate::support::{read, Fixture};
+
+        let header = ok!(FontHeader::read(&mut setup!(OpenSans, "head")));
+        let profile = ok!(MaximumProfile::read(&mut setup!(OpenSans, "maxp")));
+        let mapping = ok!(GlyphMapping::read(
+            &mut setup!(OpenSans, "loca"),
+            (&header, &profile),
+        ));
+        (header, mapping, read(Fixture::OpenSans, "glyf"))
     }
 }
 
