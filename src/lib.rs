@@ -5,10 +5,12 @@ extern crate typeface;
 
 pub mod tables;
 
+mod font;
 mod tag;
 
 pub use typeface::{q16, q32, tape, value, walue, Error, Result};
 
+pub use font::write;
 pub use tag::Tag;
 
 /// A glyph identifier.
