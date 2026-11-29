@@ -13,9 +13,9 @@ mod bungee_color {
 }
 
 mod source_serif {
+    use truetype::Tag;
     use truetype::tables::WindowsMetrics;
     use truetype::value::Read;
-    use truetype::Tag;
 
     #[test]
     fn read() {

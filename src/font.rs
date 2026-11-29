@@ -1,9 +1,9 @@
 use std::io::Cursor;
 
+use crate::Result;
 use crate::tables::font_header::FontHeader;
 use crate::tables::offsets::{Header, Offsets, Record};
 use crate::tag::Tag;
-use crate::Result;
 
 /// Write a font given its tables.
 ///

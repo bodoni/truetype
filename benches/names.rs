@@ -6,7 +6,7 @@ use std::fs::File;
 use std::io::Cursor;
 use std::path::PathBuf;
 
-use test::{black_box, Bencher};
+use test::{Bencher, black_box};
 use truetype::tables::Names;
 use truetype::tape::Read as TapeRead;
 use truetype::value::Read as ValueRead;

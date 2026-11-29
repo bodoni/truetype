@@ -109,8 +109,8 @@ impl Names {
         Item = ((PlatformID, EncodingID, LanguageID, NameID), Option<String>),
     > + '_ {
         let (records, data) = match self {
-            Self::Format0(ref table) => (&table.records, &table.data),
-            Self::Format1(ref table) => (&table.records, &table.data),
+            Self::Format0(table) => (&table.records, &table.data),
+            Self::Format1(table) => (&table.records, &table.data),
         };
         records.iter().map(move |record| {
             let offset = record.offset as usize;
@@ -225,8 +225,8 @@ impl Names {
     /// Iterate over the language tags.
     pub fn language_tags(&self) -> impl DoubleEndedIterator<Item = Option<String>> + '_ {
         let (records, data) = match self {
-            Self::Format0(ref table) => (&[][..], &table.data),
-            Self::Format1(ref table) => (&table.language_tags[..], &table.data),
+            Self::Format0(table) => (&[][..], &table.data),
+            Self::Format1(table) => (&table.language_tags[..], &table.data),
         };
         records.iter().map(|record| {
             let offset = record.offset as usize;

@@ -2,7 +2,7 @@
 //!
 //! [1]: https://learn.microsoft.com/en-us/typography/opentype/spec/post
 
-use crate::{q32, Result};
+use crate::{Result, q32};
 
 /// A PostScript table.
 #[derive(Clone, Debug)]

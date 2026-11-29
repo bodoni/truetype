@@ -2,9 +2,9 @@
 //!
 //! [1]: https://learn.microsoft.com/en-us/typography/opentype/spec/loca
 
+use crate::Result;
 use crate::tables::font_header::FontHeader;
 use crate::tables::maximum_profile::MaximumProfile;
-use crate::Result;
 
 /// A glyph-to-location mapping.
 #[derive(Clone, Debug, Eq, PartialEq)]

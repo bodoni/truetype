@@ -1,7 +1,7 @@
 //! The languages.
 
-use crate::tables::names::platform::PlatformID;
 use crate::Result;
+use crate::tables::names::platform::PlatformID;
 
 /// A language identifier.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]

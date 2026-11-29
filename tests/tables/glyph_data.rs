@@ -4,8 +4,8 @@ mod open_sans {
 
     #[test]
     fn join() {
-        use truetype::tables::glyph_data::{join, split};
         use truetype::tables::GlyphMapping;
+        use truetype::tables::glyph_data::{join, split};
 
         let (header, mapping, data) = raw();
         let glyphs = ok!(split(&data, &mapping));
@@ -59,8 +59,8 @@ mod open_sans {
 
     #[test]
     fn split() {
-        use truetype::tables::glyph_data::split;
         use truetype::tables::GlyphMapping;
+        use truetype::tables::glyph_data::split;
 
         let (_, mapping, data) = raw();
         let glyphs = ok!(split(&data, &mapping));
@@ -90,7 +90,7 @@ mod open_sans {
     ) {
         use truetype::tables::{FontHeader, GlyphMapping, MaximumProfile};
 
-        use crate::support::{read, Fixture};
+        use crate::support::{Fixture, read};
 
         let header = ok!(FontHeader::read(&mut setup!(OpenSans, "head")));
         let profile = ok!(MaximumProfile::read(&mut setup!(OpenSans, "maxp")));

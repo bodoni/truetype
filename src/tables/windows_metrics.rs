@@ -2,8 +2,8 @@
 //!
 //! [1]: https://learn.microsoft.com/en-us/typography/opentype/spec/os2
 
-use crate::tag::Tag;
 use crate::Result;
+use crate::tag::Tag;
 
 /// OS/2 and Windows metrics.
 #[derive(Clone, Copy, Debug)]

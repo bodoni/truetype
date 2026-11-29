@@ -2,8 +2,8 @@
 //!
 //! [1]: https://learn.microsoft.com/en-us/typography/opentype/spec/otff
 
-use crate::tag::Tag;
 use crate::Result;
+use crate::tag::Tag;
 
 table! {
     @write

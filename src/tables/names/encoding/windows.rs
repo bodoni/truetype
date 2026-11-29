@@ -1,6 +1,6 @@
-use crate::tables::names::encoding::unicode;
-use crate::tables::names::encoding::EncodingID;
 use crate::Result;
+use crate::tables::names::encoding::EncodingID;
+use crate::tables::names::encoding::unicode;
 
 #[inline]
 pub fn decode(data: &[u8], encoding_id: EncodingID) -> Option<String> {

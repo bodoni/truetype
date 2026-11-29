@@ -1,5 +1,5 @@
-use crate::tables::names::encoding::EncodingID;
 use crate::Result;
+use crate::tables::names::encoding::EncodingID;
 
 #[inline]
 pub fn decode(data: &[u8], encoding_id: EncodingID) -> Option<String> {

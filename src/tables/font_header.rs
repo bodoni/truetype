@@ -2,7 +2,7 @@
 //!
 //! [1]: https://learn.microsoft.com/en-us/typography/opentype/spec/head
 
-use crate::{q32, Result};
+use crate::{Result, q32};
 
 table! {
     @write

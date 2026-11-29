@@ -4,7 +4,7 @@
 
 use crate::tables::font_header::FontHeader;
 use crate::tables::glyph_mapping::GlyphMapping;
-use crate::{q16, GlyphID, Result};
+use crate::{GlyphID, Result, q16};
 
 /// Glyph data.
 #[derive(Clone, Debug)]
@@ -160,12 +160,10 @@ impl<'l> crate::walue::Read<'l> for GlyphData {
             );
         );
         let offsets: Vec<_> = match mapping {
-            GlyphMapping::HalfOffsets(ref offsets) => {
+            GlyphMapping::HalfOffsets(offsets) => {
                 offsets.iter().map(|&offset| 2 * (offset as u64)).collect()
             }
-            GlyphMapping::Offsets(ref offsets) => {
-                offsets.iter().map(|&offset| offset as u64).collect()
-            }
+            GlyphMapping::Offsets(offsets) => offsets.iter().map(|&offset| offset as u64).collect(),
         };
         if offsets.is_empty() {
             reject!();

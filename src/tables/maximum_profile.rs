@@ -2,7 +2,7 @@
 //!
 //! [1]: https://learn.microsoft.com/en-us/typography/opentype/spec/maxp
 
-use crate::{q32, Result};
+use crate::{Result, q32};
 
 /// A maximum profile.
 #[derive(Clone, Debug)]
@@ -48,8 +48,8 @@ impl MaximumProfile {
     /// Return the number of glyphs.
     pub fn glyph_count(&self) -> usize {
         match self {
-            MaximumProfile::Version0(ref profile) => profile.glyph_count as usize,
-            MaximumProfile::Version1(ref profile) => profile.glyph_count as usize,
+            MaximumProfile::Version0(profile) => profile.glyph_count as usize,
+            MaximumProfile::Version1(profile) => profile.glyph_count as usize,
         }
     }
 }

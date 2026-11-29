@@ -134,9 +134,9 @@ impl Fixture {
 
 #[allow(dead_code)]
 pub fn read(fixture: Fixture, table: &str) -> Vec<u8> {
+    use truetype::Tag;
     use truetype::tables::Offsets;
     use truetype::tape::Read;
-    use truetype::Tag;
 
     let mut file = setup(fixture, None);
     let offsets: Offsets = ok!(file.take());

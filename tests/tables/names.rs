@@ -161,7 +161,6 @@ mod open_sans {
                 "http://www.ascendercorp.com/typedesigners.html",
                 "Licensed under the Apache License, Version 2.0",
                 "http://www.apache.org/licenses/LICENSE-2.0",
-
                 "Digitized data copyright © 2010-2011, Google Corporation.",
                 "Open Sans",
                 "Italic",

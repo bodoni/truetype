@@ -3,9 +3,9 @@
 
 use std::collections::HashMap;
 
+use crate::Result;
 use crate::tables::names::encoding::EncodingID;
 use crate::tables::names::language::{LanguageID, Macintosh};
-use crate::Result;
 
 #[derive(Default)]
 pub struct Context {
