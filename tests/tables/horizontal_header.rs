@@ -1,6 +1,3 @@
-#[macro_use]
-mod support;
-
 use truetype::value::Read;
 
 #[test]

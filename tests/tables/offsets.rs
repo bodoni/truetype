@@ -1,6 +1,3 @@
-#[macro_use]
-mod support;
-
 use std::io::{Cursor, Seek, SeekFrom};
 
 use truetype::tables::Offsets;

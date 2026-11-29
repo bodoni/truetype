@@ -1,9 +1,6 @@
-#[macro_use]
-mod support;
-
 use truetype::value::Read;
 
-use support::Fixture;
+use crate::support::Fixture;
 
 #[test]
 fn header() {
@@ -104,7 +101,7 @@ fn encoding_formats() {
         Fixture::VeraMono,
     ];
     for fixture in fixtures {
-        let table = ok!(CharacterMapping::read(&mut support::setup(
+        let table = ok!(CharacterMapping::read(&mut crate::support::setup(
             *fixture,
             Some("cmap"),
         )));

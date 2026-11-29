@@ -1,6 +1,3 @@
-#[macro_use]
-mod support;
-
 mod open_sans {
     use truetype::value::Read as ValueRead;
     use truetype::walue::Read as WalueRead;

@@ -1,6 +1,3 @@
-#[macro_use]
-mod support;
-
 mod aoboshi_one {
     use std::fs::File;
     use std::io::Cursor;

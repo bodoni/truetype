@@ -1,6 +1,3 @@
-#[macro_use]
-mod support;
-
 mod bungee_color {
     use truetype::tables::WindowsMetrics;
     use truetype::value::Read;

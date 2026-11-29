@@ -1,6 +1,3 @@
-#[macro_use]
-mod support;
-
 mod englebert {
     use truetype::tables::FontHeader;
     use truetype::value::Read;
