@@ -123,6 +123,28 @@ fn encoding_formats() {
 }
 
 #[test]
+fn encoding_mapping() {
+    use truetype::tables::CharacterMapping;
+
+    let cases = [
+        (Fixture::MPlus2P, 1),
+        (Fixture::SourceSerif, 0),
+        (Fixture::VeraMono, 1),
+    ];
+    for (fixture, index) in cases {
+        let table = ok!(CharacterMapping::read(&mut crate::support::setup(
+            fixture,
+            Some("cmap"),
+        )));
+        let mut mapping = ok!(ok!(table.select()).mapping::<u32>());
+        mapping.retain(|_, value| value != &0);
+        assert!(mapping == fixture.mappings()[index]);
+    }
+    let table = ok!(CharacterMapping::read(&mut setup!(MPlus2P, "cmap")));
+    assert!(table.encodings[2].mapping::<u32>().is_err());
+}
+
+#[test]
 fn records() {
     use truetype::tables::CharacterMapping;
 
@@ -135,4 +157,16 @@ fn records() {
     assert!(tables[1].encoding_id == 0);
     assert!(tables[2].platform_id == 3);
     assert!(tables[2].encoding_id == 1);
+}
+
+#[test]
+fn select() {
+    use truetype::tables::CharacterMapping;
+
+    let table = ok!(CharacterMapping::read(&mut setup!(MPlus2P, "cmap")));
+    assert!(std::ptr::eq(ok!(table.select()), &table.encodings[1]));
+    let table = ok!(CharacterMapping::read(&mut setup!(SourceSerif, "cmap")));
+    assert!(std::ptr::eq(ok!(table.select()), &table.encodings[0]));
+    let table = ok!(CharacterMapping::read(&mut setup!(VeraMono, "cmap")));
+    assert!(std::ptr::eq(ok!(table.select()), &table.encodings[1]));
 }

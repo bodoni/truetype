@@ -169,6 +169,58 @@ table! {
     }
 }
 
+impl CharacterMapping {
+    /// Select the encoding preferable for mapping characters to glyphs.
+    ///
+    /// Unicode encodings with the full repertoire are preferred to those limited to the Basic
+    /// Multilingual Plane, which are preferred to Windows Symbol, which is preferred to anything
+    /// else. Ties are broken by the order of appearance.
+    pub fn select(&self) -> Result<&Encoding> {
+        let candidate = self
+            .records
+            .iter()
+            .zip(self.encodings.iter())
+            .filter_map(|(record, encoding)| {
+                rank(record.platform_id, record.encoding_id, encoding).map(|rank| (rank, encoding))
+            })
+            .min_by_key(|(rank, _)| *rank);
+        match candidate {
+            Some((_, encoding)) => Ok(encoding),
+            _ => raise!("found no known character-to-glyph encoding"),
+        }
+    }
+}
+
+impl Encoding {
+    /// Return the characters.
+    pub fn characters<T>(&self) -> Result<Vec<(T, T)>>
+    where
+        T: From<u8> + From<u16> + From<u32>,
+    {
+        Ok(match self {
+            Encoding::Format0(encoding) => encoding.characters(),
+            Encoding::Format4(encoding) => encoding.characters(),
+            Encoding::Format6(encoding) => encoding.characters(),
+            Encoding::Format12(encoding) => encoding.characters(),
+            _ => raise!("found an unsupported character-to-glyph encoding"),
+        })
+    }
+
+    /// Return the mapping.
+    pub fn mapping<T>(&self) -> Result<HashMap<T, GlyphID>>
+    where
+        T: From<u8> + From<u16> + From<u32> + Eq + Hash,
+    {
+        Ok(match self {
+            Encoding::Format0(encoding) => encoding.mapping(),
+            Encoding::Format4(encoding) => encoding.mapping(),
+            Encoding::Format6(encoding) => encoding.mapping(),
+            Encoding::Format12(encoding) => encoding.mapping(),
+            _ => raise!("found an unsupported character-to-glyph encoding"),
+        })
+    }
+}
+
 impl crate::value::Read for CharacterMapping {
     fn read<T: crate::tape::Read>(tape: &mut T) -> Result<Self> {
         let position = tape.position()?;
@@ -331,6 +383,26 @@ impl Encoding12 {
         }
         result
     }
+}
+
+fn rank(platform_id: u16, encoding_id: u16, encoding: &Encoding) -> Option<usize> {
+    let full = match encoding {
+        Encoding::Format0(_) | Encoding::Format4(_) | Encoding::Format6(_) => false,
+        Encoding::Format12(_) => true,
+        // Other formats support neither characters nor mapping.
+        _ => return None,
+    };
+    let value = match (platform_id, encoding_id) {
+        // Unicode with the full repertoire goes first.
+        (0, _) | (3, 1) | (3, 10) if full => 0,
+        // Unicode limited to the Basic Multilingual Plane goes second.
+        (0, _) | (3, 1) | (3, 10) => 1,
+        // Windows Symbol goes third.
+        (3, 0) => 2,
+        // Anything else, such as Macintosh, is the last resort.
+        _ => 3,
+    };
+    Some(value)
 }
 
 #[cfg(test)]
