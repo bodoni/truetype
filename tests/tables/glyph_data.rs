@@ -112,7 +112,7 @@ mod open_sans {
         );
         assert_eq!(
             glyphs.iter().map(|glyph| glyph.len()).sum::<usize>(),
-            data.len()
+            data.len(),
         );
 
         assert!(split(&data[..100], &mapping).is_err());

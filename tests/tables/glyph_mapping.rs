@@ -24,7 +24,7 @@ fn from_sizes() {
     assert_eq!(sizes.len(), profile.glyph_count());
     assert_eq!(
         ok!(GlyphMapping::from_sizes(&header, sizes.iter().copied())),
-        mapping
+        mapping,
     );
 
     let mut other = header;
