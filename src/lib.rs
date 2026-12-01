@@ -1,6 +1,6 @@
 //! Builder and parser of TrueType fonts.
 
-#[macro_use(choices, dereference, flags, jump_take, raise, table)]
+#[macro_use(choices, dereference, flags, jump_take, jump_take_maybe, raise, table)]
 extern crate typeface;
 
 pub mod tables;

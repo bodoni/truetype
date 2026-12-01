@@ -91,6 +91,41 @@ fn encoding_format12() {
 }
 
 #[test]
+fn encoding_format14() {
+    use truetype::tables::character_mapping::{CharacterMapping, Encoding};
+    use truetype::u24;
+
+    let table = ok!(CharacterMapping::read(&mut setup!(MPlus2P, "cmap")));
+    let table = ok!(table.encodings.iter().find_map(|table| match table {
+        Encoding::Format14(table) => Some(table),
+        _ => None,
+    }));
+    assert_eq!(table.selectors.len(), 7);
+    assert_eq!(table.selectors[0].character, u24(0xE0100));
+    let range_count = table
+        .selectors
+        .iter()
+        .flat_map(|selector| selector.default_sequences.iter())
+        .map(|table| table.ranges.len())
+        .sum::<usize>();
+    assert_eq!(range_count, 6);
+    let mapping_count = table
+        .selectors
+        .iter()
+        .flat_map(|selector| selector.non_default_sequences.iter())
+        .map(|table| table.mappings.len())
+        .sum::<usize>();
+    assert_eq!(mapping_count, 280);
+
+    let mapping = table.mapping::<u32>();
+    assert_eq!(mapping.len(), 280);
+    assert_eq!(mapping[&(0x5026, 0xE0101)], 8591);
+    assert_eq!(mapping[&(0x5026, 0xE0103)], 8591);
+    assert_eq!(mapping[&(0x5132, 0xE0101)], 8677);
+    assert!(!mapping.contains_key(&(0x5026, 0xE0100)));
+}
+
+#[test]
 fn encoding_formats() {
     use truetype::tables::character_mapping::{CharacterMapping, Encoding};
 

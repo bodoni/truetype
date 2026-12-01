@@ -131,14 +131,24 @@ table! {
 }
 
 table! {
+    @position
     /// A character-to-glyph encoding in format 14.
     pub Encoding14 {
         format         (u16) = { 14 }, // format
         size           (u32), // length
         selector_count (u32), // numVarSelectorRecords
 
-        selectors (Vec<VariationSelector>) |this, tape| { // varSelector
-            tape.take_given(this.selector_count as usize)
+        selectors (Vec<VariationSelector>) |this, tape, position| { // varSelector
+            let mut values = (0..this.selector_count)
+                .map(|_| tape.take())
+                .collect::<Result<Vec<VariationSelector>>>()?;
+            for value in values.iter_mut() {
+                value.default_sequences =
+                    jump_take_maybe!(@unwrap tape, position, value.default_sequence_offset);
+                value.non_default_sequences =
+                    jump_take_maybe!(@unwrap tape, position, value.non_default_sequence_offset);
+            }
+            Ok(values)
         },
     }
 }
@@ -153,14 +163,55 @@ table! {
 }
 
 table! {
+    @define
     /// A variation selector.
-    pub VariationSelector {
-        character (u32) |_, tape| { // varSelector
-            Ok(tape.take::<u24>()?.into())
-        },
+    pub VariationSelector { // VariationSelector
+        character                   (u24), // varSelector
+        default_sequence_offset     (u32), // defaultUVSOffset
+        non_default_sequence_offset (u32), // nonDefaultUVSOffset
 
-        default_uvs_offset     (u32), // defaultUVSOffset
-        non_default_uvs_offset (u32), // nonDefaultUVSOffset
+        default_sequences     (Option<DefaultSequences>   ),
+        non_default_sequences (Option<NonDefaultSequences>),
+    }
+}
+
+table! {
+    /// A default variation-sequence table.
+    pub DefaultSequences { // DefaultUVS
+        range_count (u32), // numUnicodeValueRanges
+
+        ranges (Vec<SequenceRange>) |this, tape| { // ranges
+            (0..this.range_count).map(|_| tape.take()).collect()
+        },
+    }
+}
+
+table! {
+    /// A non-default variation-sequence table.
+    pub NonDefaultSequences { // NonDefaultUVS
+        mapping_count (u32), // numUVSMappings
+
+        mappings (Vec<SequenceMapping>) |this, tape| { // uvsMappings
+            (0..this.mapping_count).map(|_| tape.take()).collect()
+        },
+    }
+}
+
+table! {
+    /// A range of characters.
+    #[derive(Copy)]
+    pub SequenceRange { // UnicodeRange
+        start_character  (u24), // startUnicodeValue
+        additional_count (u8 ), // additionalCount
+    }
+}
+
+table! {
+    /// A mapping from a character to a glyph.
+    #[derive(Copy)]
+    pub SequenceMapping { // UVSMapping
+        character (u24    ), // unicodeValue
+        glyph_id  (GlyphID), // glyphID
     }
 }
 
@@ -380,6 +431,45 @@ impl Encoding12 {
     }
 }
 
+impl Encoding14 {
+    /// Return the mapping.
+    ///
+    /// The keys are pairs of a character and a variation selector. Only those variation sequences
+    /// that have glyphs of their own are present. The other ones make use of the glyphs given by
+    /// the other encodings.
+    pub fn mapping<T: From<u32> + Eq + Hash>(&self) -> HashMap<(T, T), GlyphID> {
+        let mut result = HashMap::new();
+        for selector in self.selectors.iter() {
+            let mappings = selector
+                .non_default_sequences
+                .iter()
+                .flat_map(|table| table.mappings.iter());
+            for mapping in mappings {
+                result.insert(
+                    (
+                        u32::from(mapping.character).into(),
+                        u32::from(selector.character).into(),
+                    ),
+                    mapping.glyph_id,
+                );
+            }
+        }
+        result
+    }
+}
+
+impl crate::value::Read for VariationSelector {
+    fn read<T: crate::tape::Read>(tape: &mut T) -> Result<Self> {
+        Ok(Self {
+            character: tape.take()?,
+            default_sequence_offset: tape.take()?,
+            non_default_sequence_offset: tape.take()?,
+            default_sequences: None,
+            non_default_sequences: None,
+        })
+    }
+}
+
 fn rank(platform_id: u16, encoding_id: u16, encoding: &Encoding) -> Option<usize> {
     let full = match encoding {
         Encoding::Format0(_) | Encoding::Format4(_) | Encoding::Format6(_) => false,
@@ -404,10 +494,52 @@ fn rank(platform_id: u16, encoding_id: u16, encoding: &Encoding) -> Option<usize
 mod tests {
     use std::io::Cursor;
 
-    use super::VariationSelector;
+    use super::{Encoding14, VariationSelector};
     use crate::tape::Read;
+    use crate::u24;
 
     macro_rules! ok(($result:expr) => ($result.unwrap()));
+
+    #[test]
+    fn encoding14() {
+        #[rustfmt::skip]
+        let mut tape = Cursor::new(vec![
+            0xFFu8, 0xFF, // padding
+            0x00, 0x0E, 0x00, 0x00, 0x00, 0x36, 0x00, 0x00, 0x00, 0x02, // header
+            0x00, 0xFE, 0x00, 0x00, 0x00, 0x00, 0x20, 0x00, 0x00, 0x00, 0x00, // VariationSelector
+            0x0E, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x28, // VariationSelector
+            0x00, 0x00, 0x00, 0x01, // DefaultUVS
+            0x00, 0x00, 0x41, 0x02, // UnicodeRange
+            0x00, 0x00, 0x00, 0x02, // NonDefaultUVS
+            0x00, 0x4E, 0x00, 0x00, 0x05, // UVSMapping
+            0x02, 0x00, 0x00, 0x00, 0x06, // UVSMapping
+        ]);
+        ok!(tape.jump(2));
+        let table = ok!(tape.take::<Encoding14>());
+        assert_eq!(table.size, 54);
+        assert_eq!(table.selectors.len(), 2);
+
+        let selector = &table.selectors[0];
+        assert_eq!(selector.character, u24(0xFE00));
+        let ranges = &ok!(selector.default_sequences.as_ref()).ranges;
+        assert_eq!(ranges.len(), 1);
+        assert_eq!(ranges[0].start_character, u24(0x41));
+        assert_eq!(ranges[0].additional_count, 2);
+        assert!(selector.non_default_sequences.is_none());
+
+        let selector = &table.selectors[1];
+        assert_eq!(selector.character, u24(0xE0100));
+        assert!(selector.default_sequences.is_none());
+        let mappings = &ok!(selector.non_default_sequences.as_ref()).mappings;
+        assert_eq!(mappings.len(), 2);
+        assert_eq!(mappings[1].character, u24(0x20000));
+        assert_eq!(mappings[1].glyph_id, 6);
+
+        let mapping = table.mapping::<u32>();
+        assert_eq!(mapping.len(), 2);
+        assert_eq!(mapping[&(0x4E00, 0xE0100)], 5);
+        assert_eq!(mapping[&(0x20000, 0xE0100)], 6);
+    }
 
     #[test]
     fn variation_selector_record() {
@@ -415,8 +547,8 @@ mod tests {
             0x02u8, 0x01, 0xFF, 0x00, 0x02, 0x01, 0xFF, 0xAA, 0x02, 0x01, 0xFF,
         ]);
         let record = ok!(tape.take::<VariationSelector>());
-        assert_eq!(record.character, 0x000201FF);
-        assert_eq!(record.default_uvs_offset, 0x000201FF);
-        assert_eq!(record.non_default_uvs_offset, 0xAA0201FF);
+        assert_eq!(record.character, u24(0x0201FF));
+        assert_eq!(record.default_sequence_offset, 0x000201FF);
+        assert_eq!(record.non_default_sequence_offset, 0xAA0201FF);
     }
 }
