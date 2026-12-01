@@ -238,16 +238,16 @@ impl CharacterMapping {
 }
 
 impl Encoding {
-    /// Return the characters.
-    pub fn characters<T>(&self) -> Result<Vec<(T, T)>>
+    /// Return the codes.
+    pub fn codes<T>(&self) -> Result<Vec<(T, T)>>
     where
         T: From<u8> + From<u16> + From<u32>,
     {
         Ok(match self {
-            Encoding::Format0(encoding) => encoding.characters(),
-            Encoding::Format4(encoding) => encoding.characters(),
-            Encoding::Format6(encoding) => encoding.characters(),
-            Encoding::Format12(encoding) => encoding.characters(),
+            Encoding::Format0(encoding) => encoding.codes(),
+            Encoding::Format4(encoding) => encoding.codes(),
+            Encoding::Format6(encoding) => encoding.codes(),
+            Encoding::Format12(encoding) => encoding.codes(),
             _ => raise!("found an unsupported character-to-glyph encoding"),
         })
     }
@@ -296,9 +296,9 @@ impl crate::value::Read for CharacterMapping {
 }
 
 impl Encoding0 {
-    /// Return the characters.
+    /// Return the codes.
     #[inline]
-    pub fn characters<T: From<u8>>(&self) -> Vec<(T, T)> {
+    pub fn codes<T: From<u8>>(&self) -> Vec<(T, T)> {
         vec![(T::from(0), T::from(255))]
     }
 
@@ -313,8 +313,8 @@ impl Encoding0 {
 }
 
 impl Encoding4 {
-    /// Return the characters.
-    pub fn characters<T: From<u16>>(&self) -> Vec<(T, T)> {
+    /// Return the codes.
+    pub fn codes<T: From<u16>>(&self) -> Vec<(T, T)> {
         let segment_count = self.segment_count();
         if segment_count == 0 {
             return Default::default();
@@ -386,8 +386,8 @@ impl Encoding4 {
 }
 
 impl Encoding6 {
-    /// Return the characters.
-    pub fn characters<T: From<u16>>(&self) -> Vec<(T, T)> {
+    /// Return the codes.
+    pub fn codes<T: From<u16>>(&self) -> Vec<(T, T)> {
         if self.entry_count == 0 {
             return Default::default();
         }
@@ -408,8 +408,8 @@ impl Encoding6 {
 }
 
 impl Encoding12 {
-    /// Return the characters.
-    pub fn characters<T: From<u32>>(&self) -> Vec<(T, T)> {
+    /// Return the codes.
+    pub fn codes<T: From<u32>>(&self) -> Vec<(T, T)> {
         self.groups
             .iter()
             .map(|group| (T::from(group.start_code), T::from(group.end_code)))

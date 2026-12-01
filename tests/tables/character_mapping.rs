@@ -69,13 +69,13 @@ fn encoding_format12() {
             Encoding::Format12(table) => {
                 assert!(table.group_count == 3849);
                 assert!(table.groups.len() == 3849);
-                let characters = table.characters::<u32>();
-                assert!(characters.len() == 3849);
-                assert!(characters[0] == (32, 126));
-                assert!(characters[3848] == (983040, 983040));
-                assert!(characters.iter().all(|(start, end)| start <= end));
-                assert!(characters.windows(2).all(|pair| pair[0].1 < pair[1].0));
-                let mut codes = characters
+                let ranges = table.codes::<u32>();
+                assert!(ranges.len() == 3849);
+                assert!(ranges[0] == (32, 126));
+                assert!(ranges[3848] == (983040, 983040));
+                assert!(ranges.iter().all(|(start, end)| start <= end));
+                assert!(ranges.windows(2).all(|pair| pair[0].1 < pair[1].0));
+                let mut codes = ranges
                     .into_iter()
                     .flat_map(|(start, end)| start..=end)
                     .collect::<Vec<_>>();
