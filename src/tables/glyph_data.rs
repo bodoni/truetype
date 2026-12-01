@@ -2,6 +2,8 @@
 //!
 //! [1]: https://learn.microsoft.com/en-us/typography/opentype/spec/glyf
 
+use std::collections::BTreeSet;
+
 use crate::tables::font_header::FontHeader;
 use crate::tables::glyph_mapping::GlyphMapping;
 use crate::{GlyphID, Result, q16};
@@ -143,6 +145,31 @@ pub enum Options {
 }
 
 dereference! { GlyphData::0 => [Option<Glyph>] }
+
+impl GlyphData {
+    /// Compute the closure of a set of glyphs.
+    ///
+    /// The result contains the given glyphs and all the glyphs that they are composed of.
+    pub fn closure(&self, glyph_ids: &BTreeSet<GlyphID>) -> BTreeSet<GlyphID> {
+        let mut values = glyph_ids.clone();
+        let mut glyph_ids = glyph_ids.iter().copied().collect::<Vec<_>>();
+        while let Some(glyph_id) = glyph_ids.pop() {
+            let description = match self.get(glyph_id as usize) {
+                Some(Some(Glyph {
+                    description: Description::Composite(description),
+                    ..
+                })) => description,
+                _ => continue,
+            };
+            for component in description.components.iter() {
+                if values.insert(component.glyph_id) {
+                    glyph_ids.push(component.glyph_id);
+                }
+            }
+        }
+        values
+    }
+}
 
 impl<'l> crate::walue::Read<'l> for GlyphData {
     type Parameter = &'l GlyphMapping;
@@ -399,4 +426,52 @@ pub fn split<'l>(data: &'l [u8], mapping: &GlyphMapping) -> Result<Vec<&'l [u8]>
         glyphs.push(&data[pair[0]..pair[1]]);
     }
     Ok(glyphs)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Component, CompositeDescription, Description, Glyph, GlyphData};
+
+    #[test]
+    fn closure() {
+        // The glyphs at 1 and 4 are composed of each other, and the one at 6 lies outside.
+        let table = GlyphData(vec![
+            Some(simple()),
+            Some(composite(&[0, 4])),
+            None,
+            Some(simple()),
+            Some(composite(&[1, 3])),
+            Some(composite(&[2, 6])),
+        ]);
+        assert!(table.closure(&[].into()).is_empty());
+        assert_eq!(table.closure(&[0, 2].into()), [0, 2].into());
+        assert_eq!(table.closure(&[1].into()), [0, 1, 3, 4].into());
+        assert_eq!(table.closure(&[4].into()), [0, 1, 3, 4].into());
+        assert_eq!(table.closure(&[5, 7].into()), [2, 5, 6, 7].into());
+
+        fn simple() -> Glyph {
+            Glyph {
+                contour_count: 1,
+                ..Default::default()
+            }
+        }
+
+        fn composite(glyph_ids: &[u16]) -> Glyph {
+            Glyph {
+                contour_count: -1,
+                description: Description::Composite(CompositeDescription {
+                    components: glyph_ids
+                        .iter()
+                        .map(|glyph_id| Component {
+                            glyph_id: *glyph_id,
+                            ..Default::default()
+                        })
+                        .collect(),
+                    instruction_size: 0,
+                    instructions: vec![],
+                }),
+                ..Default::default()
+            }
+        }
+    }
 }

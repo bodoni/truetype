@@ -60,6 +60,10 @@ impl Fixture {
             },
             Fixture::BungeeColor => match table {
                 "OS/2" => 376,
+                "glyf" => 6976,
+                "head" => 252,
+                "loca" => 5236,
+                "maxp" => 344,
                 _ => unreachable!(),
             },
             Fixture::CSSTest => match table {

@@ -1,3 +1,40 @@
+mod bungee_color {
+    use std::collections::BTreeSet;
+
+    use truetype::value::Read as ValueRead;
+    use truetype::walue::Read as WalueRead;
+
+    #[test]
+    fn closure() {
+        use truetype::tables::{FontHeader, GlyphData, GlyphMapping, MaximumProfile};
+
+        let parameter1 = ok!(FontHeader::read(&mut setup!(BungeeColor, "head")));
+        let parameter2 = ok!(MaximumProfile::read(&mut setup!(BungeeColor, "maxp")));
+        let parameter = ok!(GlyphMapping::read(
+            &mut setup!(BungeeColor, "loca"),
+            (&parameter1, &parameter2),
+        ));
+        let table = ok!(GlyphData::read(
+            &mut setup!(BungeeColor, "glyf"),
+            &parameter
+        ));
+
+        let glyph_ids = (0..868).collect::<BTreeSet<_>>();
+        assert_eq!(table.closure(&glyph_ids), glyph_ids);
+
+        let glyph_ids = (0..100).collect::<BTreeSet<_>>();
+        let other = table.closure(&glyph_ids);
+        assert_eq!(other.len(), 103);
+        assert!(other.is_superset(&glyph_ids));
+
+        let glyph_ids = (0..868).step_by(7).collect::<BTreeSet<_>>();
+        let other = table.closure(&glyph_ids);
+        assert_eq!(other.len(), 217);
+        assert!(other.is_superset(&glyph_ids));
+        assert_eq!(table.closure(&other), other);
+    }
+}
+
 mod open_sans {
     use truetype::value::Read as ValueRead;
     use truetype::walue::Read as WalueRead;
