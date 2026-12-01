@@ -8,7 +8,7 @@ pub mod tables;
 mod font;
 mod tag;
 
-pub use typeface::{Error, Result, q16, q32, tape, value, walue};
+pub use typeface::{Error, Result, q16, q32, tape, u24, value, walue};
 
 pub use font::write;
 pub use tag::Tag;

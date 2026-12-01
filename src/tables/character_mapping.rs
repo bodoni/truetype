@@ -6,7 +6,7 @@ use std::cmp::Eq;
 use std::collections::HashMap;
 use std::hash::Hash;
 
-use crate::{GlyphID, Result};
+use crate::{GlyphID, Result, u24};
 
 /// A character-to-glyph mapping.
 #[derive(Clone, Debug)]
@@ -156,12 +156,7 @@ table! {
     /// A variation selector.
     pub VariationSelector {
         character (u32) |_, tape| { // varSelector
-            let buffer: [u8; 3] = tape.take()?;
-            Ok(u32::from_be(
-                u32::from(buffer[0]) << 8 |
-                u32::from(buffer[1]) << 16 |
-                u32::from(buffer[2]) << 24
-            ))
+            Ok(tape.take::<u24>()?.into())
         },
 
         default_uvs_offset     (u32), // defaultUVSOffset
