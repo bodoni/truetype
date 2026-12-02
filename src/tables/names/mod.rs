@@ -9,7 +9,7 @@ mod name;
 mod platform;
 
 pub use encoding::ID as EncodingID;
-pub use language::ID as LanguageID;
+pub use language::{ID as LanguageID, Tag as LanguageTag};
 pub use name::ID as NameID;
 pub use platform::ID as PlatformID;
 
@@ -59,7 +59,7 @@ table! {
 
         language_tag_count (u16), // langTagCount
 
-        language_tags (Vec<LanguageTag>) |this, tape, _| { // langTagRecord
+        language_tags (Vec<language::Tag>) |this, tape, _| { // langTagRecord
             tape.take_given(this.language_tag_count as usize)
         },
 
@@ -85,16 +85,6 @@ table! {
         name_id     (NameID), // nameID
         size        (u16   ), // length
         offset      (u16   ), // offset
-    }
-}
-
-table! {
-    @write
-    /// A language tag.
-    #[derive(Copy)]
-    pub LanguageTag { // LangTagRecord
-        size   (u16), // length
-        offset (u16), // offset
     }
 }
 
@@ -194,7 +184,7 @@ impl Table {
             .map(|value| {
                 let offset = data.len();
                 encoding::unicode::encode_utf16(value.as_ref(), &mut data);
-                LanguageTag {
+                language::Tag {
                     size: (data.len() - offset) as _,
                     offset: offset as _,
                 }

@@ -354,6 +354,16 @@ choices! {
     }
 }
 
+table! {
+    @write
+    /// A language tag.
+    #[derive(Copy)]
+    pub Tag { // LangTagRecord
+        size   (u16), // length
+        offset (u16), // offset
+    }
+}
+
 impl ID {
     /// Return the IETF-BCP-47 language tag.
     pub fn tag<'l, T>(&self, language_tags: &'l [Option<T>]) -> Option<&'l str>
