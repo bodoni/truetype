@@ -1,4 +1,4 @@
-//! The glyphs.
+//! Glyphs.
 
 use crate::tables::glyph_data::description;
 

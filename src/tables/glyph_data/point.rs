@@ -1,4 +1,4 @@
-//! The points.
+//! Points.
 
 flags! {
     /// Point flags.

@@ -1,4 +1,4 @@
-//! The encodings.
+//! Encodings.
 
 use std::cmp::Eq;
 use std::collections::HashMap;

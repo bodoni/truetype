@@ -1,4 +1,4 @@
-//! The components.
+//! Components.
 
 use crate::{GlyphID, Result, q16};
 

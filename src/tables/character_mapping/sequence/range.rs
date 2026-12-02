@@ -1,4 +1,4 @@
-//! The ranges of characters.
+//! Ranges of characters.
 
 use crate::u24;
 

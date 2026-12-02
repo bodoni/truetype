@@ -1,4 +1,4 @@
-//! The tables.
+//! Tables.
 
 pub mod character_mapping;
 pub mod font_header;

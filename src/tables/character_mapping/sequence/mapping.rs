@@ -1,4 +1,4 @@
-//! The mappings from characters to glyphs.
+//! Mappings from characters to glyphs.
 
 use crate::{GlyphID, u24};
 

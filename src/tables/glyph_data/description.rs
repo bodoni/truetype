@@ -1,4 +1,4 @@
-//! The glyph descriptions.
+//! Glyph descriptions.
 
 use crate::Result;
 use crate::tables::glyph_data::{component, point};

@@ -1,4 +1,4 @@
-//! The variation selectors.
+//! Variation selectors.
 
 use crate::tables::character_mapping::sequence;
 use crate::{Result, u24};

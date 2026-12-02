@@ -1,4 +1,4 @@
-//! The sequential mapping groups.
+//! Sequential mapping groups.
 
 table! {
     /// A sequential mapping group.

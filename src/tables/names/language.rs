@@ -1,4 +1,4 @@
-//! The languages.
+//! Languages.
 
 use crate::Result;
 use crate::tables::names::platform;

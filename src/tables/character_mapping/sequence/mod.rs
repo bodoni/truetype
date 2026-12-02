@@ -1,4 +1,4 @@
-//! The variation sequences.
+//! Variation sequences.
 
 pub mod mapping;
 pub mod range;
