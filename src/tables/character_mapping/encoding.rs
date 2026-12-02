@@ -126,7 +126,7 @@ table! {
 }
 
 impl Record {
-    /// Return the codes.
+    /// Return the ranges of character codes.
     pub fn codes<T>(&self) -> Result<Vec<(T, T)>>
     where
         T: From<u8> + From<u16> + From<u32>,
@@ -140,7 +140,7 @@ impl Record {
         })
     }
 
-    /// Return the mapping.
+    /// Return the mapping from characters to glyphs.
     pub fn mapping<T>(&self) -> Result<HashMap<T, GlyphID>>
     where
         T: From<u8> + From<u16> + From<u32> + Eq + Hash,
@@ -169,13 +169,13 @@ impl crate::value::Read for Record {
 }
 
 impl Format0 {
-    /// Return the codes.
+    /// Return the ranges of character codes.
     #[inline]
     pub fn codes<T: From<u8>>(&self) -> Vec<(T, T)> {
         vec![(T::from(0), T::from(255))]
     }
 
-    /// Return the mapping.
+    /// Return the mapping from characters to glyphs.
     pub fn mapping<T: From<u8> + Eq + Hash>(&self) -> HashMap<T, GlyphID> {
         let mut result = HashMap::new();
         for (i, glyph_id) in self.glyph_ids.iter().enumerate() {
@@ -186,7 +186,7 @@ impl Format0 {
 }
 
 impl Format4 {
-    /// Return the codes.
+    /// Return the ranges of character codes.
     pub fn codes<T: From<u16>>(&self) -> Vec<(T, T)> {
         let segment_count = self.segment_count();
         if segment_count == 0 {
@@ -197,7 +197,7 @@ impl Format4 {
             .collect()
     }
 
-    /// Return the mapping.
+    /// Return the mapping from characters to glyphs.
     pub fn mapping<T: From<u16> + Eq + Hash>(&self) -> HashMap<T, GlyphID> {
         use std::num::Wrapping;
 
@@ -259,7 +259,7 @@ impl Format4 {
 }
 
 impl Format6 {
-    /// Return the codes.
+    /// Return the ranges of character codes.
     pub fn codes<T: From<u16>>(&self) -> Vec<(T, T)> {
         if self.entry_count == 0 {
             return Default::default();
@@ -270,7 +270,7 @@ impl Format6 {
         )]
     }
 
-    /// Return the mapping.
+    /// Return the mapping from characters to glyphs.
     pub fn mapping<T: From<u16> + Eq + Hash>(&self) -> HashMap<T, GlyphID> {
         let mut result = HashMap::new();
         for (i, glyph_id) in self.glyph_ids.iter().enumerate() {
@@ -281,7 +281,7 @@ impl Format6 {
 }
 
 impl Format12 {
-    /// Return the codes.
+    /// Return the ranges of character codes.
     pub fn codes<T: From<u32>>(&self) -> Vec<(T, T)> {
         self.groups
             .iter()
@@ -289,7 +289,7 @@ impl Format12 {
             .collect()
     }
 
-    /// Return the mapping.
+    /// Return the mapping from characters to glyphs.
     pub fn mapping<T: From<u32> + Eq + Hash>(&self) -> HashMap<T, GlyphID> {
         let mut result = HashMap::new();
         for group in &self.groups {
@@ -305,7 +305,7 @@ impl Format12 {
 }
 
 impl Format14 {
-    /// Return the mapping.
+    /// Return the mapping from variation sequences to glyphs.
     ///
     /// The keys are pairs of a character and a variation selector. Only those variation sequences
     /// that have glyphs of their own are present. The other ones make use of the glyphs given by
