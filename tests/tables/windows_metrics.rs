@@ -3,7 +3,7 @@ mod bungee_color {
     use truetype::value::Read;
 
     #[test]
-    #[cfg_attr(not(feature = "ignore-invalid-component-flags"), should_panic)]
+    #[cfg_attr(not(feature = "ignore-invalid-embedding-flags"), should_panic)]
     fn read() {
         match ok!(WindowsMetrics::read(&mut setup!(BungeeColor, "OS/2"))) {
             WindowsMetrics::Version3(_) => {}
