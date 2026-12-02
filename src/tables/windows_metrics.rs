@@ -9,23 +9,23 @@ use crate::tag::Tag;
 #[derive(Clone, Copy, Debug)]
 pub enum Table {
     /// Version 0.
-    Version0(WindowsMetrics0),
+    Version0(Version0),
     /// Version 1.
-    Version1(WindowsMetrics1),
+    Version1(Version1),
     /// Version 2.
-    Version2(WindowsMetrics2),
+    Version2(Version2),
     /// Version 3.
-    Version3(WindowsMetrics3),
+    Version3(Version3),
     /// Version 4.
-    Version4(WindowsMetrics4),
+    Version4(Version4),
     /// Version 5.
-    Version5(WindowsMetrics5),
+    Version5(Version5),
 }
 
 table! {
     /// OS/2 and Windows metrics of version 0.
     #[derive(Copy)]
-    pub WindowsMetrics0 {
+    pub Version0 {
         version                 (u16           ), // version
         average_character_width (i16           ), // xAvgCharWidth
         weight_class            (u16           ), // usWeightClass
@@ -62,7 +62,7 @@ table! {
 table! {
     /// OS/2 and Windows metrics of version 1.
     #[derive(Copy)]
-    pub WindowsMetrics1 {
+    pub Version1 {
         version                 (u16           ), // version
         average_character_width (i16           ), // xAvgCharWidth
         weight_class            (u16           ), // usWeightClass
@@ -101,7 +101,7 @@ table! {
 table! {
     /// OS/2 and Windows metrics of version 2.
     #[derive(Copy)]
-    pub WindowsMetrics2 {
+    pub Version2 {
         version                 (u16           ), // version
         average_character_width (i16           ), // xAvgCharWidth
         weight_class            (u16           ), // usWeightClass
@@ -143,15 +143,15 @@ table! {
 }
 
 /// OS/2 and Windows metrics of version 3.
-pub type WindowsMetrics3 = WindowsMetrics2;
+pub type Version3 = Version2;
 
 /// OS/2 and Windows metrics of version 4.
-pub type WindowsMetrics4 = WindowsMetrics2;
+pub type Version4 = Version2;
 
 table! {
     /// OS/2 and Windows metrics of version 5.
     #[derive(Copy)]
-    pub WindowsMetrics5 {
+    pub Version5 {
         version                  (u16           ), // version
         average_character_width  (i16           ), // xAvgCharWidth
         weight_class             (u16           ), // usWeightClass

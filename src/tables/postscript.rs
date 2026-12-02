@@ -8,17 +8,17 @@ use crate::{Result, q32};
 #[derive(Clone, Debug)]
 pub enum Table {
     /// Version 1.
-    Version1(PostScript1),
+    Version1(Version1),
     /// Version 2.
-    Version2(PostScript2),
+    Version2(Version2),
     /// Version 3.
-    Version3(PostScript3),
+    Version3(Version3),
 }
 
 table! {
     /// A PostScript table of version 1.
     #[derive(Copy)]
-    pub PostScript1 {
+    pub Version1 {
         version             (q32), // version
         italic_angle        (q32), // italicAngle
         underline_position  (i16), // underlinePosition
@@ -33,7 +33,7 @@ table! {
 
 table! {
     /// A PostScript table of version 2.
-    pub PostScript2 {
+    pub Version2 {
         version             (q32), // version
         italic_angle        (q32), // italicAngle
         underline_position  (i16), // underlinePosition
@@ -56,7 +56,7 @@ table! {
 }
 
 /// A PostScript table of version 3.
-pub type PostScript3 = PostScript1;
+pub type Version3 = Version1;
 
 impl crate::value::Read for Table {
     fn read<T: crate::tape::Read>(tape: &mut T) -> Result<Self> {

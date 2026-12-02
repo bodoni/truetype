@@ -19,16 +19,16 @@ use crate::Result;
 #[derive(Clone, Debug)]
 pub enum Table {
     /// Format 0.
-    Format0(Names0),
+    Format0(Format0),
     /// Format 1.
-    Format1(Names1),
+    Format1(Format1),
 }
 
 table! {
     @position
     @write
     /// A naming table in format 0.
-    pub Names0 {
+    pub Format0 {
         format (u16), // format
         count  (u16), // count
         offset (u16), // stringOffset
@@ -48,7 +48,7 @@ table! {
     @position
     @write
     /// A naming table in format 1.
-    pub Names1 {
+    pub Format1 {
         format (u16), // format
         count  (u16), // count
         offset (u16), // stringOffset
@@ -201,7 +201,7 @@ impl Table {
             })
             .collect::<Vec<_>>();
         let table = if language_tags.is_empty() {
-            Self::Format0(Names0 {
+            Self::Format0(Format0 {
                 format: 0,
                 count: records.len() as _,
                 offset: (2 * (3 + records.len() * 6)) as _,
@@ -209,7 +209,7 @@ impl Table {
                 data,
             })
         } else {
-            Self::Format1(Names1 {
+            Self::Format1(Format1 {
                 format: 1,
                 count: records.len() as _,
                 offset: (2 * (3 + records.len() * 6 + 1 + language_tags.len() * 2)) as _,

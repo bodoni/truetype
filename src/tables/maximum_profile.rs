@@ -8,15 +8,15 @@ use crate::{Result, q32};
 #[derive(Clone, Debug)]
 pub enum Table {
     /// Version 0.5.
-    Version0(MaximumProfile0),
+    Version0(Version0),
     /// Version 1.
-    Version1(MaximumProfile1),
+    Version1(Version1),
 }
 
 table! {
     /// A maximum profile of version 0.5.
     #[derive(Copy)]
-    pub MaximumProfile0 {
+    pub Version0 {
         version     (q32), // version
         glyph_count (u16), // numGlyphs
     }
@@ -25,7 +25,7 @@ table! {
 table! {
     /// A maximum profile of version 1.
     #[derive(Copy)]
-    pub MaximumProfile1 {
+    pub Version1 {
         version                     (q32), // version
         glyph_count                 (u16), // numGlyphs
         max_points                  (u16), // maxPoints
