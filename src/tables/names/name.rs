@@ -1,6 +1,6 @@
 choices! {
     /// A name identifier.
-    pub NameID(u16) {
+    pub ID(u16) {
         0 => CopyrightNotice,
         1 => FontFamilyName,
         2 => FontSubfamilyName,

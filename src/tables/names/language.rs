@@ -1,11 +1,11 @@
 //! The languages.
 
 use crate::Result;
-use crate::tables::names::platform::PlatformID;
+use crate::tables::names::platform;
 
 /// A language identifier.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
-pub enum LanguageID {
+pub enum ID {
     #[default]
     Unicode,
     Macintosh(Macintosh),
@@ -354,7 +354,7 @@ choices! {
     }
 }
 
-impl LanguageID {
+impl ID {
     /// Return the IETF-BCP-47 language tag.
     pub fn tag<'l, T>(&self, language_tags: &'l [Option<T>]) -> Option<&'l str>
     where
@@ -374,20 +374,20 @@ impl LanguageID {
     }
 }
 
-impl crate::walue::Read<'static> for LanguageID {
-    type Parameter = PlatformID;
+impl crate::walue::Read<'static> for ID {
+    type Parameter = platform::ID;
 
-    fn read<T: crate::tape::Read>(tape: &mut T, platform_id: PlatformID) -> Result<Self> {
+    fn read<T: crate::tape::Read>(tape: &mut T, platform_id: platform::ID) -> Result<Self> {
         match (platform_id, tape.take::<u16>()?) {
-            (PlatformID::Unicode, _) => Ok(Self::Unicode),
-            (PlatformID::Macintosh, value) if value < 0x8000 => match value.try_into() {
+            (platform::ID::Unicode, _) => Ok(Self::Unicode),
+            (platform::ID::Macintosh, value) if value < 0x8000 => match value.try_into() {
                 Ok(value) => Ok(Self::Macintosh(value)),
                 #[cfg(feature = "ignore-invalid-language-ids")]
                 Err(_) => Ok(Self::Invalid(value)),
                 #[cfg(not(feature = "ignore-invalid-language-ids"))]
                 Err(error) => Err(error),
             },
-            (PlatformID::Windows, value) if value < 0x8000 => match value.try_into() {
+            (platform::ID::Windows, value) if value < 0x8000 => match value.try_into() {
                 Ok(value) => Ok(Self::Windows(value)),
                 #[cfg(feature = "ignore-invalid-language-ids")]
                 Err(_) => Ok(Self::Invalid(value)),
@@ -399,22 +399,22 @@ impl crate::walue::Read<'static> for LanguageID {
     }
 }
 
-impl crate::value::Write for LanguageID {
+impl crate::value::Write for ID {
     #[inline]
     fn write<T: crate::tape::Write>(&self, tape: &mut T) -> Result<()> {
         tape.give(&u16::from(*self))
     }
 }
 
-impl From<LanguageID> for u16 {
-    fn from(value: LanguageID) -> Self {
+impl From<ID> for u16 {
+    fn from(value: ID) -> Self {
         match value {
-            LanguageID::Unicode => 0,
-            LanguageID::Macintosh(value) => value.into(),
-            LanguageID::Windows(value) => value.into(),
-            LanguageID::Other(value) => value + 0x8000,
+            ID::Unicode => 0,
+            ID::Macintosh(value) => value.into(),
+            ID::Windows(value) => value.into(),
+            ID::Other(value) => value + 0x8000,
             #[cfg(feature = "ignore-invalid-language-ids")]
-            LanguageID::Invalid(value) => value,
+            ID::Invalid(value) => value,
         }
     }
 }

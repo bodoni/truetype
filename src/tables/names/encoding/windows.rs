@@ -1,9 +1,9 @@
 use crate::Result;
-use crate::tables::names::encoding::EncodingID;
+use crate::tables::names::encoding;
 use crate::tables::names::encoding::unicode;
 
 #[inline]
-pub fn decode(data: &[u8], encoding_id: EncodingID) -> Option<String> {
+pub fn decode(data: &[u8], encoding_id: encoding::ID) -> Option<String> {
     match encoding_id {
         // 0 => Symbol
         1 => unicode::decode_utf16(data), // Unicode BMP
@@ -20,7 +20,7 @@ pub fn decode(data: &[u8], encoding_id: EncodingID) -> Option<String> {
     }
 }
 
-pub fn encode(value: &str, encoding_id: EncodingID, data: &mut Vec<u8>) -> Result<()> {
+pub fn encode(value: &str, encoding_id: encoding::ID, data: &mut Vec<u8>) -> Result<()> {
     match encoding_id {
         // 0 => Symbol
         1 => unicode::encode_utf16(value, data), // Unicode BMP

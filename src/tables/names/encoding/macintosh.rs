@@ -4,8 +4,8 @@
 use std::collections::HashMap;
 
 use crate::Result;
-use crate::tables::names::encoding::EncodingID;
-use crate::tables::names::language::{LanguageID, Macintosh};
+use crate::tables::names::encoding;
+use crate::tables::names::language::{self, Macintosh};
 
 #[derive(Default)]
 pub struct Context {
@@ -152,7 +152,7 @@ const X_MAC_TURKISH: [char; 128] = [
     '', 'ˆ', '˜', '¯', '˘', '˙', '˚', '¸', '˝', '˛', 'ˇ',
 ];
 
-pub fn decode(data: &[u8], encoding_id: EncodingID, language_id: LanguageID) -> Option<String> {
+pub fn decode(data: &[u8], encoding_id: encoding::ID, language_id: language::ID) -> Option<String> {
     let table = match identify(encoding_id, language_id) {
         Some(table) => table,
         _ => return None,
@@ -170,8 +170,8 @@ pub fn decode(data: &[u8], encoding_id: EncodingID, language_id: LanguageID) -> 
 
 pub fn encode(
     value: &str,
-    encoding_id: EncodingID,
-    language_id: LanguageID,
+    encoding_id: encoding::ID,
+    language_id: language::ID,
     data: &mut Vec<u8>,
     context: &mut Context,
 ) -> Result<()> {
@@ -204,7 +204,7 @@ pub fn encode(
     Ok(())
 }
 
-fn identify(encoding_id: EncodingID, language_id: LanguageID) -> Option<&'static [char; 128]> {
+fn identify(encoding_id: encoding::ID, language_id: language::ID) -> Option<&'static [char; 128]> {
     match encoding_id {
         0 => return Some(&MACINTOSH), // Roman
         // 1 => Japanese
@@ -257,32 +257,32 @@ fn identify(encoding_id: EncodingID, language_id: LanguageID) -> Option<&'static
         // 12 => Arabic
         // 13 => Finnish
         // 14 => Greek
-        LanguageID::Macintosh(Macintosh::Icelandic) => return Some(&X_MAC_ICELANDIC), // Icelandic
+        language::ID::Macintosh(Macintosh::Icelandic) => return Some(&X_MAC_ICELANDIC), // Icelandic
         // 16 => Maltese
-        LanguageID::Macintosh(Macintosh::Turkish) => return Some(&X_MAC_TURKISH), // Turkish
-        LanguageID::Macintosh(Macintosh::Croatian) => return Some(&X_MAC_CROATIAN), // Croatian
+        language::ID::Macintosh(Macintosh::Turkish) => return Some(&X_MAC_TURKISH), // Turkish
+        language::ID::Macintosh(Macintosh::Croatian) => return Some(&X_MAC_CROATIAN), // Croatian
         // 19 => Chinese (Traditional)
         // 20 => Urdu
         // 21 => Hindi
         // 22 => Thai
         // 23 => Korean
-        LanguageID::Macintosh(Macintosh::Lithuanian) => return Some(&X_MAC_CE), // Lithuanian
-        LanguageID::Macintosh(Macintosh::Polish) => return Some(&X_MAC_CE),     // Polish
-        LanguageID::Macintosh(Macintosh::Hungarian) => return Some(&X_MAC_CE),  // Hungarian
-        LanguageID::Macintosh(Macintosh::Estonian) => return Some(&X_MAC_CE),   // Estonian
-        LanguageID::Macintosh(Macintosh::Latvian) => return Some(&X_MAC_CE),    // Latvian
+        language::ID::Macintosh(Macintosh::Lithuanian) => return Some(&X_MAC_CE), // Lithuanian
+        language::ID::Macintosh(Macintosh::Polish) => return Some(&X_MAC_CE),     // Polish
+        language::ID::Macintosh(Macintosh::Hungarian) => return Some(&X_MAC_CE),  // Hungarian
+        language::ID::Macintosh(Macintosh::Estonian) => return Some(&X_MAC_CE),   // Estonian
+        language::ID::Macintosh(Macintosh::Latvian) => return Some(&X_MAC_CE),    // Latvian
         // 29 => Sami
-        LanguageID::Macintosh(Macintosh::Faroese) => return Some(&X_MAC_ICELANDIC), // Faroese
+        language::ID::Macintosh(Macintosh::Faroese) => return Some(&X_MAC_ICELANDIC), // Faroese
         // 31 => Farsi/Persian
         // 32 => Russian
         // 33 => Chinese (Simplified)
         // 34 => Flemish
         // 35 => Irish Gaelic
         // 36 => Albanian
-        LanguageID::Macintosh(Macintosh::Romanian) => return Some(&X_MAC_ROMANIAN), // Romanian
-        LanguageID::Macintosh(Macintosh::Czech) => return Some(&X_MAC_CE),          // Czech
-        LanguageID::Macintosh(Macintosh::Slovak) => return Some(&X_MAC_CE),         // Slovak
-        LanguageID::Macintosh(Macintosh::Slovenian) => return Some(&X_MAC_CE),      // Slovenian
+        language::ID::Macintosh(Macintosh::Romanian) => return Some(&X_MAC_ROMANIAN), // Romanian
+        language::ID::Macintosh(Macintosh::Czech) => return Some(&X_MAC_CE),          // Czech
+        language::ID::Macintosh(Macintosh::Slovak) => return Some(&X_MAC_CE),         // Slovak
+        language::ID::Macintosh(Macintosh::Slovenian) => return Some(&X_MAC_CE),      // Slovenian
         // 41 => Yiddish
         // 42 => Serbian
         // 43 => Macedonian
@@ -352,10 +352,10 @@ fn identify(encoding_id: EncodingID, language_id: LanguageID) -> Option<&'static
         // 140 => Galician
         // 141 => Afrikaans
         // 142 => Breton
-        LanguageID::Macintosh(Macintosh::Inuktitut) => return Some(&X_MAC_INUIT), // Inuktitut
+        language::ID::Macintosh(Macintosh::Inuktitut) => return Some(&X_MAC_INUIT), // Inuktitut
         // 144 => Scottish Gaelic
         // 145 => Manx Gaelic
-        LanguageID::Macintosh(Macintosh::IrishGaelicDot) => return Some(&X_MAC_GAELIC), // Irish Gaelic (with dot above)
+        language::ID::Macintosh(Macintosh::IrishGaelicDot) => return Some(&X_MAC_GAELIC), // Irish Gaelic (with dot above)
         // 147 => Tongan
         // 148 => Greek (polytonic)
         // 149 => Greenlandic

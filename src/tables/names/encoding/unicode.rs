@@ -1,8 +1,8 @@
 use crate::Result;
-use crate::tables::names::encoding::EncodingID;
+use crate::tables::names::encoding;
 
 #[inline]
-pub fn decode(data: &[u8], encoding_id: EncodingID) -> Option<String> {
+pub fn decode(data: &[u8], encoding_id: encoding::ID) -> Option<String> {
     match encoding_id {
         // 0 => Unicode 1.0 semantics—deprecated
         // 1 => Unicode 1.1 semantics—deprecated
@@ -26,7 +26,7 @@ pub fn decode_utf16(data: &[u8]) -> Option<String> {
     String::from_utf16(&data).ok()
 }
 
-pub fn encode(value: &str, encoding_id: EncodingID, data: &mut Vec<u8>) -> Result<()> {
+pub fn encode(value: &str, encoding_id: encoding::ID, data: &mut Vec<u8>) -> Result<()> {
     match encoding_id {
         // 0 => Unicode 1.0 semantics—deprecated
         // 1 => Unicode 1.1 semantics—deprecated

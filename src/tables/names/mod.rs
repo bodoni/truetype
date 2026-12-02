@@ -8,10 +8,10 @@ mod encoding;
 mod name;
 mod platform;
 
-pub use encoding::EncodingID;
-pub use language::LanguageID;
-pub use name::NameID;
-pub use platform::PlatformID;
+pub use encoding::ID as EncodingID;
+pub use language::ID as LanguageID;
+pub use name::ID as NameID;
+pub use platform::ID as PlatformID;
 
 use crate::Result;
 
