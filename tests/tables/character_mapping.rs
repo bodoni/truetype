@@ -14,7 +14,8 @@ fn header() {
 
 #[test]
 fn encoding_format4() {
-    use truetype::tables::character_mapping::{CharacterMapping, Encoding};
+    use truetype::tables::CharacterMapping;
+    use truetype::tables::character_mapping::Encoding;
 
     let table = ok!(CharacterMapping::read(&mut setup!(SourceSerif, "cmap")));
     let tables = &table.encodings;
@@ -42,7 +43,8 @@ fn encoding_format4() {
 
 #[test]
 fn encoding_format6() {
-    use truetype::tables::character_mapping::{CharacterMapping, Encoding};
+    use truetype::tables::CharacterMapping;
+    use truetype::tables::character_mapping::Encoding;
 
     let table = ok!(CharacterMapping::read(&mut setup!(SourceSerif, "cmap")));
     let tables = &table.encodings;
@@ -59,7 +61,8 @@ fn encoding_format6() {
 
 #[test]
 fn encoding_format12() {
-    use truetype::tables::character_mapping::{CharacterMapping, Encoding};
+    use truetype::tables::CharacterMapping;
+    use truetype::tables::character_mapping::Encoding;
 
     let table = ok!(CharacterMapping::read(&mut setup!(MPlus2P, "cmap")));
     let tables = &table.encodings;
@@ -92,7 +95,8 @@ fn encoding_format12() {
 
 #[test]
 fn encoding_format14() {
-    use truetype::tables::character_mapping::{CharacterMapping, Encoding};
+    use truetype::tables::CharacterMapping;
+    use truetype::tables::character_mapping::Encoding;
     use truetype::u24;
 
     let table = ok!(CharacterMapping::read(&mut setup!(MPlus2P, "cmap")));
@@ -127,7 +131,8 @@ fn encoding_format14() {
 
 #[test]
 fn encoding_formats() {
-    use truetype::tables::character_mapping::{CharacterMapping, Encoding};
+    use truetype::tables::CharacterMapping;
+    use truetype::tables::character_mapping::Encoding;
 
     let fixtures = &[
         Fixture::MPlus2P,

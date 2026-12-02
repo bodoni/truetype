@@ -5,7 +5,7 @@
 table! {
     /// A horizontal header.
     #[derive(Copy)]
-    pub HorizontalHeader {
+    pub Table {
         major_version           (u16) = { 1 }, // majorVersion
         minor_version           (u16) = { 0 }, // minorVersion
         ascender                (i16), // Ascender

@@ -7,7 +7,7 @@ use crate::tag::Tag;
 
 /// OS/2 and Windows metrics.
 #[derive(Clone, Copy, Debug)]
-pub enum WindowsMetrics {
+pub enum Table {
     /// Version 0.
     Version0(WindowsMetrics0),
     /// Version 1.
@@ -235,15 +235,15 @@ flags! {
     }
 }
 
-impl crate::value::Read for WindowsMetrics {
+impl crate::value::Read for Table {
     fn read<T: crate::tape::Read>(tape: &mut T) -> Result<Self> {
         Ok(match tape.peek::<u16>()? {
-            0 => WindowsMetrics::Version0(tape.take()?),
-            1 => WindowsMetrics::Version1(tape.take()?),
-            2 => WindowsMetrics::Version2(tape.take()?),
-            3 => WindowsMetrics::Version3(tape.take()?),
-            4 => WindowsMetrics::Version4(tape.take()?),
-            5 => WindowsMetrics::Version5(tape.take()?),
+            0 => Table::Version0(tape.take()?),
+            1 => Table::Version1(tape.take()?),
+            2 => Table::Version2(tape.take()?),
+            3 => Table::Version3(tape.take()?),
+            4 => Table::Version4(tape.take()?),
+            5 => Table::Version5(tape.take()?),
             _ => raise!("found an unknown version of the OS/2 and Windows metrics"),
         })
     }

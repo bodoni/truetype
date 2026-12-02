@@ -2,14 +2,14 @@
 //!
 //! [1]: https://learn.microsoft.com/en-us/typography/opentype/spec/hmtx
 
-use crate::tables::horizontal_header::HorizontalHeader;
-use crate::tables::maximum_profile::MaximumProfile;
+use crate::tables::HorizontalHeader;
+use crate::tables::MaximumProfile;
 use crate::{GlyphID, Result};
 
 table! {
     @define
     /// Horizontal metrics.
-    pub HorizontalMetrics {
+    pub Table {
         records            (Vec<Record>), // hMetrics
         left_side_bearings (Vec<i16>   ), // leftSideBearing
     }
@@ -24,7 +24,7 @@ table! {
     }
 }
 
-impl HorizontalMetrics {
+impl Table {
     /// Return the advance width and left side bearing.
     pub fn get(&self, glyph_id: GlyphID) -> (u16, i16) {
         let mut index = glyph_id as usize;
@@ -52,7 +52,7 @@ impl HorizontalMetrics {
     }
 }
 
-impl<'l> crate::walue::Read<'l> for HorizontalMetrics {
+impl<'l> crate::walue::Read<'l> for Table {
     type Parameter = (&'l HorizontalHeader, &'l MaximumProfile);
 
     fn read<T: crate::tape::Read>(
@@ -65,7 +65,7 @@ impl<'l> crate::walue::Read<'l> for HorizontalMetrics {
             raise!("found a malformed horizontal header");
         }
         let bearing_count = glyph_count - metric_count;
-        let mut table = HorizontalMetrics {
+        let mut table = Table {
             records: Vec::with_capacity(metric_count),
             left_side_bearings: Vec::with_capacity(bearing_count),
         };

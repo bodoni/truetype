@@ -179,8 +179,8 @@ mod zen_loop {
     #[test]
     fn read() {
         use truetype::tables::glyph_data::Description;
-        use truetype::tables::glyph_data::{Arguments, GlyphData, Options};
-        use truetype::tables::{FontHeader, GlyphMapping, MaximumProfile};
+        use truetype::tables::glyph_data::{Arguments, Options};
+        use truetype::tables::{FontHeader, GlyphData, GlyphMapping, MaximumProfile};
 
         let parameter1 = ok!(FontHeader::read(&mut setup!(ZenLoop, "head")));
         let parameter2 = ok!(MaximumProfile::read(&mut setup!(ZenLoop, "maxp")));

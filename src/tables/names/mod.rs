@@ -17,7 +17,7 @@ use crate::Result;
 
 /// A naming table.
 #[derive(Clone, Debug)]
-pub enum Names {
+pub enum Table {
     /// Format 0.
     Format0(Names0),
     /// Format 1.
@@ -101,7 +101,7 @@ table! {
 /// An encoding context.
 pub type Context = encoding::macintosh::Context;
 
-impl Names {
+impl Table {
     /// Iterate over name records.
     pub fn iter(
         &self,
@@ -236,7 +236,7 @@ impl Names {
     }
 }
 
-impl crate::value::Read for Names {
+impl crate::value::Read for Table {
     fn read<T: crate::tape::Read>(tape: &mut T) -> Result<Self> {
         Ok(match tape.peek::<u16>()? {
             0 => Self::Format0(tape.take()?),
@@ -246,7 +246,7 @@ impl crate::value::Read for Names {
     }
 }
 
-impl crate::value::Write for Names {
+impl crate::value::Write for Table {
     fn write<T: crate::tape::Write>(&self, tape: &mut T) -> Result<()> {
         match self {
             Self::Format0(value) => tape.give(value),

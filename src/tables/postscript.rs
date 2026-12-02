@@ -6,7 +6,7 @@ use crate::{Result, q32};
 
 /// A PostScript table.
 #[derive(Clone, Debug)]
-pub enum PostScript {
+pub enum Table {
     /// Version 1.
     Version1(PostScript1),
     /// Version 2.
@@ -58,13 +58,13 @@ table! {
 /// A PostScript table of version 3.
 pub type PostScript3 = PostScript1;
 
-impl crate::value::Read for PostScript {
+impl crate::value::Read for Table {
     fn read<T: crate::tape::Read>(tape: &mut T) -> Result<Self> {
         Ok(match tape.peek::<q32>()? {
-            q32(0x00010000) => PostScript::Version1(tape.take()?),
-            q32(0x00020000) => PostScript::Version2(tape.take()?),
-            q32(0x00030000) => PostScript::Version3(tape.take()?),
-            _ => raise!("found an unknown version of the PostScript table"),
+            q32(0x00010000) => Table::Version1(tape.take()?),
+            q32(0x00020000) => Table::Version2(tape.take()?),
+            q32(0x00030000) => Table::Version3(tape.take()?),
+            _ => raise!("found an unknown version of the Table table"),
         })
     }
 }

@@ -10,7 +10,7 @@ use crate::{GlyphID, Result, u24};
 
 /// A character-to-glyph mapping.
 #[derive(Clone, Debug)]
-pub struct CharacterMapping {
+pub struct Table {
     pub header: Header,
     pub records: Vec<Record>,
     pub encodings: Vec<Encoding>,
@@ -215,7 +215,7 @@ table! {
     }
 }
 
-impl CharacterMapping {
+impl Table {
     /// Select the encoding preferable for mapping characters to glyphs.
     ///
     /// Unicode encodings with the full repertoire are preferred to those limited to the Basic
@@ -267,7 +267,7 @@ impl Encoding {
     }
 }
 
-impl crate::value::Read for CharacterMapping {
+impl crate::value::Read for Table {
     fn read<T: crate::tape::Read>(tape: &mut T) -> Result<Self> {
         let position = tape.position()?;
         let header = tape.take::<Header>()?;
@@ -287,7 +287,7 @@ impl crate::value::Read for CharacterMapping {
                 format => Encoding::Unknown(format),
             });
         }
-        Ok(CharacterMapping {
+        Ok(Table {
             header,
             records,
             encodings,

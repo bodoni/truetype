@@ -8,7 +8,7 @@ use crate::tag::Tag;
 table! {
     @write
     /// An offset table.
-    pub Offsets {
+    pub Table {
         header (Header),
 
         records (Vec<Record>) |this, tape| {
@@ -49,7 +49,7 @@ table! {
     }
 }
 
-dereference! { Offsets::records => [Record] }
+dereference! { Table::records => [Record] }
 
 impl Header {
     /// Check if a tag is recognized.

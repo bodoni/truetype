@@ -4,13 +4,13 @@
 
 use std::collections::BTreeSet;
 
-use crate::tables::font_header::FontHeader;
-use crate::tables::glyph_mapping::GlyphMapping;
+use crate::tables::FontHeader;
+use crate::tables::GlyphMapping;
 use crate::{GlyphID, Result, q16};
 
 /// Glyph data.
 #[derive(Clone, Debug)]
-pub struct GlyphData(pub Vec<Option<Glyph>>);
+pub struct Table(pub Vec<Option<Glyph>>);
 
 table! {
     /// A glyph.
@@ -144,9 +144,9 @@ pub enum Options {
     Matrix(q16, q16, q16, q16),
 }
 
-dereference! { GlyphData::0 => [Option<Glyph>] }
+dereference! { Table::0 => [Option<Glyph>] }
 
-impl GlyphData {
+impl Table {
     /// Compute the closure of a set of glyphs.
     ///
     /// The result contains the given glyphs and all the glyphs that they are composed of.
@@ -171,7 +171,7 @@ impl GlyphData {
     }
 }
 
-impl<'l> crate::walue::Read<'l> for GlyphData {
+impl<'l> crate::walue::Read<'l> for Table {
     type Parameter = &'l GlyphMapping;
 
     fn read<T: crate::tape::Read>(tape: &mut T, mapping: &GlyphMapping) -> Result<Self> {
@@ -214,7 +214,7 @@ impl<'l> crate::walue::Read<'l> for GlyphData {
                 reject!(i);
             }
         }
-        Ok(GlyphData(glyphs))
+        Ok(Table(glyphs))
     }
 }
 
@@ -430,12 +430,12 @@ pub fn split<'l>(data: &'l [u8], mapping: &GlyphMapping) -> Result<Vec<&'l [u8]>
 
 #[cfg(test)]
 mod tests {
-    use super::{Component, CompositeDescription, Description, Glyph, GlyphData};
+    use super::{Component, CompositeDescription, Description, Glyph, Table};
 
     #[test]
     fn closure() {
         // The glyphs at 1 and 4 are composed of each other, and the one at 6 lies outside.
-        let table = GlyphData(vec![
+        let table = Table(vec![
             Some(simple()),
             Some(composite(&[0, 4])),
             None,

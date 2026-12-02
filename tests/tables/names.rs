@@ -2,7 +2,7 @@ mod aoboshi_one {
     use std::fs::File;
     use std::io::Cursor;
 
-    use truetype::tables::names::Names;
+    use truetype::tables::Names;
     use truetype::tape::Read as TapeRead;
     use truetype::tape::Write;
     use truetype::value::Read as ValueRead;
@@ -33,7 +33,7 @@ mod aoboshi_one {
 }
 
 mod css_test {
-    use truetype::tables::names::Names;
+    use truetype::tables::Names;
     use truetype::value::Read;
 
     #[test]
@@ -48,7 +48,8 @@ mod open_sans {
     use std::fs::File;
     use std::io::Cursor;
 
-    use truetype::tables::names::{NameID, Names};
+    use truetype::tables::Names;
+    use truetype::tables::names::NameID;
     use truetype::tape::Read as TapeRead;
     use truetype::tape::Write;
     use truetype::value::Read as ValueRead;
@@ -182,7 +183,8 @@ mod open_sans {
 mod source_serif {
     use std::collections::HashMap;
 
-    use truetype::tables::names::{NameID, Names};
+    use truetype::tables::Names;
+    use truetype::tables::names::NameID;
     use truetype::value::Read;
 
     #[test]

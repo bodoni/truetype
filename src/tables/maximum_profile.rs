@@ -6,7 +6,7 @@ use crate::{Result, q32};
 
 /// A maximum profile.
 #[derive(Clone, Debug)]
-pub enum MaximumProfile {
+pub enum Table {
     /// Version 0.5.
     Version0(MaximumProfile0),
     /// Version 1.
@@ -44,21 +44,21 @@ table! {
     }
 }
 
-impl MaximumProfile {
+impl Table {
     /// Return the number of glyphs.
     pub fn glyph_count(&self) -> usize {
         match self {
-            MaximumProfile::Version0(profile) => profile.glyph_count as usize,
-            MaximumProfile::Version1(profile) => profile.glyph_count as usize,
+            Table::Version0(profile) => profile.glyph_count as usize,
+            Table::Version1(profile) => profile.glyph_count as usize,
         }
     }
 }
 
-impl crate::value::Read for MaximumProfile {
+impl crate::value::Read for Table {
     fn read<T: crate::tape::Read>(tape: &mut T) -> Result<Self> {
         Ok(match tape.peek::<q32>()? {
-            q32(0x00005000) => MaximumProfile::Version0(tape.take()?),
-            q32(0x00010000) => MaximumProfile::Version1(tape.take()?),
+            q32(0x00005000) => Table::Version0(tape.take()?),
+            q32(0x00010000) => Table::Version1(tape.take()?),
             _ => raise!("found an unknown version of the maximum profile"),
         })
     }

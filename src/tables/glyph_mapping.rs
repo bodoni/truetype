@@ -3,19 +3,19 @@
 //! [1]: https://learn.microsoft.com/en-us/typography/opentype/spec/loca
 
 use crate::Result;
-use crate::tables::font_header::FontHeader;
-use crate::tables::maximum_profile::MaximumProfile;
+use crate::tables::FontHeader;
+use crate::tables::MaximumProfile;
 
 /// A glyph-to-location mapping.
 #[derive(Clone, Debug, Eq, PartialEq)]
-pub enum GlyphMapping {
+pub enum Table {
     /// Offsets devided by two.
     HalfOffsets(Vec<u16>),
     /// Offsets.
     Offsets(Vec<u32>),
 }
 
-impl GlyphMapping {
+impl Table {
     /// Create an instance given the sizes of glyphs.
     pub fn from_sizes<T: IntoIterator<Item = usize>>(
         header: &FontHeader,
@@ -45,7 +45,7 @@ impl GlyphMapping {
                     }
                 })
                 .collect::<Result<_>>()
-                .map(GlyphMapping::HalfOffsets),
+                .map(Table::HalfOffsets),
             1 => offsets
                 .into_iter()
                 .map(|offset| match u32::try_from(offset) {
@@ -53,13 +53,13 @@ impl GlyphMapping {
                     _ => raise!("found too large an offset in the glyph-to-location mapping"),
                 })
                 .collect::<Result<_>>()
-                .map(GlyphMapping::Offsets),
+                .map(Table::Offsets),
             _ => raise!("found an unknown format of the glyph-to-location mapping"),
         }
     }
 }
 
-impl<'l> crate::walue::Read<'l> for GlyphMapping {
+impl<'l> crate::walue::Read<'l> for Table {
     type Parameter = (&'l FontHeader, &'l MaximumProfile);
 
     fn read<T: crate::tape::Read>(
@@ -68,18 +68,18 @@ impl<'l> crate::walue::Read<'l> for GlyphMapping {
     ) -> Result<Self> {
         let glyph_count = profile.glyph_count();
         match header.glyph_mapping_format {
-            0 => Ok(GlyphMapping::HalfOffsets(tape.take_given(glyph_count + 1)?)),
-            1 => Ok(GlyphMapping::Offsets(tape.take_given(glyph_count + 1)?)),
+            0 => Ok(Table::HalfOffsets(tape.take_given(glyph_count + 1)?)),
+            1 => Ok(Table::Offsets(tape.take_given(glyph_count + 1)?)),
             _ => raise!("found an unknown format of the glyph-to-location mapping"),
         }
     }
 }
 
-impl crate::value::Write for GlyphMapping {
+impl crate::value::Write for Table {
     fn write<T: crate::tape::Write>(&self, tape: &mut T) -> Result<()> {
         match self {
-            GlyphMapping::HalfOffsets(offsets) => tape.give(&**offsets),
-            GlyphMapping::Offsets(offsets) => tape.give(&**offsets),
+            Table::HalfOffsets(offsets) => tape.give(&**offsets),
+            Table::Offsets(offsets) => tape.give(&**offsets),
         }
     }
 }

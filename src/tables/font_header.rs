@@ -8,14 +8,14 @@ table! {
     @write
     /// A font header.
     #[derive(Copy)]
-    pub FontHeader {
+    pub Table {
         major_version (u16) = { 1 }, // majorVersion
 
         minor_version (u16) |_, tape| { // minorVersion
             if cfg!(feature = "ignore-invalid-font-header-versions") {
                 tape.take()
             } else {
-                Ok(table! { @read FontHeader, this.minor_version, tape [] [u16] [{ 0 }] })
+                Ok(table! { @read Table, this.minor_version, tape [] [u16] [{ 0 }] })
             }
         },
                                                        //
@@ -61,7 +61,7 @@ flags! {
     }
 }
 
-impl FontHeader {
+impl Table {
     /// The magic number for computing the checksum adjustment.
     pub const CHECKSUM_ADJUSTMENT: u32 = 0xB1B0AFBA;
 
