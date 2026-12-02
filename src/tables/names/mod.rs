@@ -114,7 +114,7 @@ impl Table {
                 ),
                 if cfg!(feature = "ignore-invalid-name-records") {
                     if offset + size <= data.len() {
-                        decode(
+                        encoding::decode(
                             record.platform_id,
                             record.encoding_id,
                             record.language_id,
@@ -124,7 +124,7 @@ impl Table {
                         None
                     }
                 } else {
-                    decode(
+                    encoding::decode(
                         record.platform_id,
                         record.encoding_id,
                         record.language_id,
@@ -153,7 +153,7 @@ impl Table {
             .filter_map(
                 |((platform_id, encoding_id, language_id, name_id), value)| {
                     let offset = data.len();
-                    let result = encode(
+                    let result = encoding::encode(
                         platform_id,
                         encoding_id,
                         language_id,
@@ -242,36 +242,6 @@ impl crate::value::Write for Table {
             Self::Format0(value) => tape.give(value),
             Self::Format1(value) => tape.give(value),
         }
-    }
-}
-
-fn decode(
-    platform_id: PlatformID,
-    encoding_id: EncodingID,
-    language_id: LanguageID,
-    data: &[u8],
-) -> Option<String> {
-    match platform_id {
-        PlatformID::Unicode => encoding::unicode::decode(data, encoding_id),
-        PlatformID::Macintosh => encoding::macintosh::decode(data, encoding_id, language_id),
-        PlatformID::Windows => encoding::windows::decode(data, encoding_id),
-    }
-}
-
-fn encode(
-    platform_id: PlatformID,
-    encoding_id: EncodingID,
-    language_id: LanguageID,
-    value: &str,
-    data: &mut Vec<u8>,
-    context: &mut encoding::macintosh::Context,
-) -> Result<()> {
-    match platform_id {
-        PlatformID::Unicode => encoding::unicode::encode(value, encoding_id, data),
-        PlatformID::Macintosh => {
-            encoding::macintosh::encode(value, encoding_id, language_id, data, context)
-        }
-        PlatformID::Windows => encoding::windows::encode(value, encoding_id, data),
     }
 }
 
