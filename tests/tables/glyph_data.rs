@@ -72,7 +72,7 @@ mod open_sans {
 
     #[test]
     fn read() {
-        use truetype::tables::glyph_data::Description;
+        use truetype::tables::glyph_data::description;
         use truetype::tables::{FontHeader, GlyphData, GlyphMapping, MaximumProfile};
 
         let parameter1 = ok!(FontHeader::read(&mut setup!(OpenSans, "head")));
@@ -86,7 +86,7 @@ mod open_sans {
         assert_eq!((glyph.min_x, glyph.max_x), (193, 1034));
         assert_eq!((glyph.min_y, glyph.max_y), (0, 1462));
         match glyph.description {
-            Description::Simple(ref description) => {
+            description::Record::Simple(ref description) => {
                 assert_eq!(&description.x, &[193, 841, 0, -841, 104, 633, 0, -633]);
                 assert_eq!(&description.y, &[1462, 0, -1462, 0, 104, 0, 1254, 0])
             }
@@ -146,7 +146,7 @@ mod ubuntu_condensed {
     #[test]
     #[cfg_attr(not(feature = "ignore-invalid-component-flags"), should_panic)]
     fn read() {
-        use truetype::tables::glyph_data::Description;
+        use truetype::tables::glyph_data::description;
         use truetype::tables::{FontHeader, GlyphData, GlyphMapping, MaximumProfile};
 
         let parameter1 = ok!(FontHeader::read(&mut setup!(UbuntuCondensed, "head")));
@@ -163,7 +163,7 @@ mod ubuntu_condensed {
         assert_eq!((glyph.min_x, glyph.max_x), (50, 450));
         assert_eq!((glyph.min_y, glyph.max_y), (0, 750));
         match glyph.description {
-            Description::Simple(ref description) => {
+            description::Record::Simple(ref description) => {
                 assert_eq!(&description.x, &[50, 0, 400, 0, -50, 0, -300, 0]);
                 assert_eq!(&description.y, &[0, 750, 0, -750, 50, 650, 0, -650])
             }
@@ -178,8 +178,8 @@ mod zen_loop {
 
     #[test]
     fn read() {
-        use truetype::tables::glyph_data::Description;
-        use truetype::tables::glyph_data::{Arguments, Options};
+        use truetype::tables::glyph_data::component::{Arguments, Options};
+        use truetype::tables::glyph_data::description;
         use truetype::tables::{FontHeader, GlyphData, GlyphMapping, MaximumProfile};
 
         let parameter1 = ok!(FontHeader::read(&mut setup!(ZenLoop, "head")));
@@ -191,7 +191,7 @@ mod zen_loop {
         let table = ok!(GlyphData::read(&mut setup!(ZenLoop, "glyf"), &parameter,));
         let glyph = ok!(table[72].as_ref());
         match glyph.description {
-            Description::Composite(ref description) => {
+            description::Record::Composite(ref description) => {
                 assert_eq!(description.components.len(), 1);
                 assert_eq!(description.components[0].glyph_id, 70);
                 match description.components[0].arguments {

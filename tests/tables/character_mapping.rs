@@ -15,13 +15,13 @@ fn header() {
 #[test]
 fn encoding_format4() {
     use truetype::tables::CharacterMapping;
-    use truetype::tables::character_mapping::Encoding;
+    use truetype::tables::character_mapping::encoding;
 
     let table = ok!(CharacterMapping::read(&mut setup!(SourceSerif, "cmap")));
     let tables = &table.encodings;
     assert!(tables.len() == 3);
     match &tables[0] {
-        Encoding::Format4(table) => {
+        encoding::Record::Format4(table) => {
             assert!(table.segment_count_x2 == 2 * 103);
             assert!(table.search_range == 2 * (1 << 103f64.log2().floor() as usize));
             assert!(table.end_codes.len() == 103);
@@ -34,7 +34,7 @@ fn encoding_format4() {
         _ => unreachable!(),
     }
     match &tables[2] {
-        Encoding::Format4(table) => {
+        encoding::Record::Format4(table) => {
             assert!(table.segment_count_x2 == 2 * 103);
         }
         _ => unreachable!(),
@@ -44,13 +44,13 @@ fn encoding_format4() {
 #[test]
 fn encoding_format6() {
     use truetype::tables::CharacterMapping;
-    use truetype::tables::character_mapping::Encoding;
+    use truetype::tables::character_mapping::encoding;
 
     let table = ok!(CharacterMapping::read(&mut setup!(SourceSerif, "cmap")));
     let tables = &table.encodings;
     assert!(tables.len() == 3);
     match &tables[1] {
-        Encoding::Format6(table) => {
+        encoding::Record::Format6(table) => {
             assert!(table.first_code == 9);
             assert!(table.entry_count == 247);
             assert!(table.glyph_ids.len() == 247);
@@ -62,14 +62,14 @@ fn encoding_format6() {
 #[test]
 fn encoding_format12() {
     use truetype::tables::CharacterMapping;
-    use truetype::tables::character_mapping::Encoding;
+    use truetype::tables::character_mapping::encoding;
 
     let table = ok!(CharacterMapping::read(&mut setup!(MPlus2P, "cmap")));
     let tables = &table.encodings;
     assert!(tables.len() == 6);
     for index in [1, 5] {
         match &tables[index] {
-            Encoding::Format12(table) => {
+            encoding::Record::Format12(table) => {
                 assert!(table.group_count == 3849);
                 assert!(table.groups.len() == 3849);
                 let ranges = table.codes::<u32>();
@@ -96,12 +96,12 @@ fn encoding_format12() {
 #[test]
 fn encoding_format14() {
     use truetype::tables::CharacterMapping;
-    use truetype::tables::character_mapping::Encoding;
+    use truetype::tables::character_mapping::encoding;
     use truetype::u24;
 
     let table = ok!(CharacterMapping::read(&mut setup!(MPlus2P, "cmap")));
     let table = ok!(table.encodings.iter().find_map(|table| match table {
-        Encoding::Format14(table) => Some(table),
+        encoding::Record::Format14(table) => Some(table),
         _ => None,
     }));
     assert_eq!(table.selectors.len(), 7);
@@ -132,7 +132,7 @@ fn encoding_format14() {
 #[test]
 fn encoding_formats() {
     use truetype::tables::CharacterMapping;
-    use truetype::tables::character_mapping::Encoding;
+    use truetype::tables::character_mapping::encoding;
 
     let fixtures = &[
         Fixture::MPlus2P,
@@ -149,11 +149,11 @@ fn encoding_formats() {
         assert!(table.encodings.len() == expected_mappings.len());
         for (encoding, expected_mapping) in table.encodings.iter().zip(expected_mappings) {
             let mut mapping = match encoding {
-                Encoding::Format0(encoding) => encoding.mapping::<u32>(),
-                Encoding::Format4(encoding) => encoding.mapping::<u32>(),
-                Encoding::Format6(encoding) => encoding.mapping::<u32>(),
-                Encoding::Format12(encoding) => encoding.mapping::<u32>(),
-                &Encoding::Format14(_) => continue,
+                encoding::Record::Format0(encoding) => encoding.mapping::<u32>(),
+                encoding::Record::Format4(encoding) => encoding.mapping::<u32>(),
+                encoding::Record::Format6(encoding) => encoding.mapping::<u32>(),
+                encoding::Record::Format12(encoding) => encoding.mapping::<u32>(),
+                &encoding::Record::Format14(_) => continue,
                 _ => unreachable!(),
             };
             mapping.retain(|_, value| value != &0);

@@ -1,60 +1,32 @@
-//! The [character-to-glyph mapping][1].
-//!
-//! [1]: https://learn.microsoft.com/en-us/typography/opentype/spec/cmap
+//! The encodings.
 
 use std::cmp::Eq;
 use std::collections::HashMap;
 use std::hash::Hash;
 
-use crate::{GlyphID, Result, u24};
-
-/// A character-to-glyph mapping.
-#[derive(Clone, Debug)]
-pub struct Table {
-    pub header: Header,
-    pub records: Vec<Record>,
-    pub encodings: Vec<Encoding>,
-}
+use crate::tables::character_mapping::{group, selector};
+use crate::{GlyphID, Result};
 
 /// An encoding of a character-to-glyph mapping.
 #[derive(Clone, Debug)]
-pub enum Encoding {
+pub enum Record {
     /// Format 0.
-    Format0(Encoding0),
+    Format0(Format0),
     /// Format 4.
-    Format4(Encoding4),
+    Format4(Format4),
     /// Format 6.
-    Format6(Encoding6),
+    Format6(Format6),
     /// Format 12.
-    Format12(Encoding12),
+    Format12(Format12),
     /// Format 14.
-    Format14(Encoding14),
+    Format14(Format14),
     /// An unknown format.
     Unknown(u16),
 }
 
 table! {
-    /// The header of a character-to-glyph mapping.
-    #[derive(Copy)]
-    pub Header {
-        version     (u16) = { 0 }, // version
-        table_count (u16), // numTables
-    }
-}
-
-table! {
-    /// A record of a character-to-glyph mapping.
-    #[derive(Copy)]
-    pub Record {
-        platform_id (u16), // platformID
-        encoding_id (u16), // encodingID
-        offset      (u32), // offset
-    }
-}
-
-table! {
     /// A character-to-glyph encoding in format 0.
-    pub Encoding0 {
+    pub Format0 {
         format   (u16) = { 0 }, // format
         size     (u16), // length
         language (u16), // language
@@ -67,7 +39,7 @@ table! {
 
 table! {
     /// A character-to-glyph encoding in format 4.
-    pub Encoding4 {
+    pub Format4 {
         format           (u16) = { 4 }, // format
         size             (u16), // length
         language         (u16), // language
@@ -102,7 +74,7 @@ table! {
 
 table! {
     /// A character-to-glyph encoding in format 6.
-    pub Encoding6 {
+    pub Format6 {
         format      (u16) = { 6 }, // format
         size        (u16), // length
         language    (u16), // language
@@ -117,14 +89,14 @@ table! {
 
 table! {
     /// A character-to-glyph encoding in format 12.
-    pub Encoding12 {
+    pub Format12 {
         format      (u16) = { 12 }, // format
         reserved    (u16) = { 0 }, // reserved
         size        (u32), // length
         language    (u32), // language
         group_count (u32), // numGroups
 
-        groups (Vec<SequentialGroup>) |this, tape| { // groups
+        groups (Vec<group::Record>) |this, tape| { // groups
             tape.take_given(this.group_count as usize)
         },
     }
@@ -133,15 +105,15 @@ table! {
 table! {
     @position
     /// A character-to-glyph encoding in format 14.
-    pub Encoding14 {
+    pub Format14 {
         format         (u16) = { 14 }, // format
         size           (u32), // length
         selector_count (u32), // numVarSelectorRecords
 
-        selectors (Vec<VariationSelector>) |this, tape, position| { // varSelector
+        selectors (Vec<selector::Record>) |this, tape, position| { // varSelector
             let mut values = (0..this.selector_count)
                 .map(|_| tape.take())
-                .collect::<Result<Vec<VariationSelector>>>()?;
+                .collect::<Result<Vec<selector::Record>>>()?;
             for value in values.iter_mut() {
                 value.default_sequences =
                     jump_take_maybe!(@unwrap tape, position, value.default_sequence_offset);
@@ -153,101 +125,17 @@ table! {
     }
 }
 
-table! {
-    /// A sequential mapping group.
-    pub SequentialGroup {
-        start_code     (u32), // startCharCode
-        end_code       (u32), // endCharCode
-        start_glyph_id (u32), // startGlyphID
-    }
-}
-
-table! {
-    @define
-    /// A variation selector.
-    pub VariationSelector { // VariationSelector
-        character                   (u24), // varSelector
-        default_sequence_offset     (u32), // defaultUVSOffset
-        non_default_sequence_offset (u32), // nonDefaultUVSOffset
-
-        default_sequences     (Option<DefaultSequences>   ),
-        non_default_sequences (Option<NonDefaultSequences>),
-    }
-}
-
-table! {
-    /// A default variation-sequence table.
-    pub DefaultSequences { // DefaultUVS
-        range_count (u32), // numUnicodeValueRanges
-
-        ranges (Vec<SequenceRange>) |this, tape| { // ranges
-            (0..this.range_count).map(|_| tape.take()).collect()
-        },
-    }
-}
-
-table! {
-    /// A non-default variation-sequence table.
-    pub NonDefaultSequences { // NonDefaultUVS
-        mapping_count (u32), // numUVSMappings
-
-        mappings (Vec<SequenceMapping>) |this, tape| { // uvsMappings
-            (0..this.mapping_count).map(|_| tape.take()).collect()
-        },
-    }
-}
-
-table! {
-    /// A range of characters.
-    #[derive(Copy)]
-    pub SequenceRange { // UnicodeRange
-        start_character  (u24), // startUnicodeValue
-        additional_count (u8 ), // additionalCount
-    }
-}
-
-table! {
-    /// A mapping from a character to a glyph.
-    #[derive(Copy)]
-    pub SequenceMapping { // UVSMapping
-        character (u24    ), // unicodeValue
-        glyph_id  (GlyphID), // glyphID
-    }
-}
-
-impl Table {
-    /// Select the encoding preferable for mapping characters to glyphs.
-    ///
-    /// Unicode encodings with the full repertoire are preferred to those limited to the Basic
-    /// Multilingual Plane, which are preferred to Windows Symbol, which is preferred to anything
-    /// else. Ties are broken by the order of appearance.
-    pub fn select(&self) -> Result<&Encoding> {
-        let candidate = self
-            .records
-            .iter()
-            .zip(self.encodings.iter())
-            .filter_map(|(record, encoding)| {
-                rank(record.platform_id, record.encoding_id, encoding).map(|rank| (rank, encoding))
-            })
-            .min_by_key(|(rank, _)| *rank);
-        match candidate {
-            Some((_, encoding)) => Ok(encoding),
-            _ => raise!("found no known character-to-glyph encoding"),
-        }
-    }
-}
-
-impl Encoding {
+impl Record {
     /// Return the codes.
     pub fn codes<T>(&self) -> Result<Vec<(T, T)>>
     where
         T: From<u8> + From<u16> + From<u32>,
     {
         Ok(match self {
-            Encoding::Format0(encoding) => encoding.codes(),
-            Encoding::Format4(encoding) => encoding.codes(),
-            Encoding::Format6(encoding) => encoding.codes(),
-            Encoding::Format12(encoding) => encoding.codes(),
+            Self::Format0(encoding) => encoding.codes(),
+            Self::Format4(encoding) => encoding.codes(),
+            Self::Format6(encoding) => encoding.codes(),
+            Self::Format12(encoding) => encoding.codes(),
             _ => raise!("found an unsupported character-to-glyph encoding"),
         })
     }
@@ -258,44 +146,29 @@ impl Encoding {
         T: From<u8> + From<u16> + From<u32> + Eq + Hash,
     {
         Ok(match self {
-            Encoding::Format0(encoding) => encoding.mapping(),
-            Encoding::Format4(encoding) => encoding.mapping(),
-            Encoding::Format6(encoding) => encoding.mapping(),
-            Encoding::Format12(encoding) => encoding.mapping(),
+            Self::Format0(encoding) => encoding.mapping(),
+            Self::Format4(encoding) => encoding.mapping(),
+            Self::Format6(encoding) => encoding.mapping(),
+            Self::Format12(encoding) => encoding.mapping(),
             _ => raise!("found an unsupported character-to-glyph encoding"),
         })
     }
 }
 
-impl crate::value::Read for Table {
+impl crate::value::Read for Record {
     fn read<T: crate::tape::Read>(tape: &mut T) -> Result<Self> {
-        let position = tape.position()?;
-        let header = tape.take::<Header>()?;
-        let mut records = vec![];
-        for _ in 0..header.table_count {
-            records.push(tape.take::<Record>()?);
-        }
-        let mut encodings = vec![];
-        for encoding in records.iter() {
-            tape.jump(position + encoding.offset as u64)?;
-            encodings.push(match tape.peek::<u16>()? {
-                0 => Encoding::Format0(tape.take()?),
-                4 => Encoding::Format4(tape.take()?),
-                6 => Encoding::Format6(tape.take()?),
-                12 => Encoding::Format12(tape.take()?),
-                14 => Encoding::Format14(tape.take()?),
-                format => Encoding::Unknown(format),
-            });
-        }
-        Ok(Table {
-            header,
-            records,
-            encodings,
+        Ok(match tape.peek::<u16>()? {
+            0 => Self::Format0(tape.take()?),
+            4 => Self::Format4(tape.take()?),
+            6 => Self::Format6(tape.take()?),
+            12 => Self::Format12(tape.take()?),
+            14 => Self::Format14(tape.take()?),
+            format => Self::Unknown(format),
         })
     }
 }
 
-impl Encoding0 {
+impl Format0 {
     /// Return the codes.
     #[inline]
     pub fn codes<T: From<u8>>(&self) -> Vec<(T, T)> {
@@ -312,7 +185,7 @@ impl Encoding0 {
     }
 }
 
-impl Encoding4 {
+impl Format4 {
     /// Return the codes.
     pub fn codes<T: From<u16>>(&self) -> Vec<(T, T)> {
         let segment_count = self.segment_count();
@@ -385,7 +258,7 @@ impl Encoding4 {
     }
 }
 
-impl Encoding6 {
+impl Format6 {
     /// Return the codes.
     pub fn codes<T: From<u16>>(&self) -> Vec<(T, T)> {
         if self.entry_count == 0 {
@@ -407,7 +280,7 @@ impl Encoding6 {
     }
 }
 
-impl Encoding12 {
+impl Format12 {
     /// Return the codes.
     pub fn codes<T: From<u32>>(&self) -> Vec<(T, T)> {
         self.groups
@@ -431,7 +304,7 @@ impl Encoding12 {
     }
 }
 
-impl Encoding14 {
+impl Format14 {
     /// Return the mapping.
     ///
     /// The keys are pairs of a character and a variation selector. Only those variation sequences
@@ -458,50 +331,18 @@ impl Encoding14 {
     }
 }
 
-impl crate::value::Read for VariationSelector {
-    fn read<T: crate::tape::Read>(tape: &mut T) -> Result<Self> {
-        Ok(Self {
-            character: tape.take()?,
-            default_sequence_offset: tape.take()?,
-            non_default_sequence_offset: tape.take()?,
-            default_sequences: None,
-            non_default_sequences: None,
-        })
-    }
-}
-
-fn rank(platform_id: u16, encoding_id: u16, encoding: &Encoding) -> Option<usize> {
-    let full = match encoding {
-        Encoding::Format0(_) | Encoding::Format4(_) | Encoding::Format6(_) => false,
-        Encoding::Format12(_) => true,
-        // Other formats support neither characters nor mapping.
-        _ => return None,
-    };
-    let value = match (platform_id, encoding_id) {
-        // Unicode with the full repertoire goes first.
-        (0, _) | (3, 1) | (3, 10) if full => 0,
-        // Unicode limited to the Basic Multilingual Plane goes second.
-        (0, _) | (3, 1) | (3, 10) => 1,
-        // Windows Symbol goes third.
-        (3, 0) => 2,
-        // Anything else, such as Macintosh, is the last resort.
-        _ => 3,
-    };
-    Some(value)
-}
-
 #[cfg(test)]
 mod tests {
     use std::io::Cursor;
 
-    use super::{Encoding14, VariationSelector};
+    use super::Format14;
     use crate::tape::Read;
     use crate::u24;
 
     macro_rules! ok(($result:expr) => ($result.unwrap()));
 
     #[test]
-    fn encoding14() {
+    fn format14() {
         #[rustfmt::skip]
         let mut tape = Cursor::new(vec![
             0xFFu8, 0xFF, // padding
@@ -515,7 +356,7 @@ mod tests {
             0x02, 0x00, 0x00, 0x00, 0x06, // UVSMapping
         ]);
         ok!(tape.jump(2));
-        let table = ok!(tape.take::<Encoding14>());
+        let table = ok!(tape.take::<Format14>());
         assert_eq!(table.size, 54);
         assert_eq!(table.selectors.len(), 2);
 
@@ -539,16 +380,5 @@ mod tests {
         assert_eq!(mapping.len(), 2);
         assert_eq!(mapping[&(0x4E00, 0xE0100)], 5);
         assert_eq!(mapping[&(0x20000, 0xE0100)], 6);
-    }
-
-    #[test]
-    fn variation_selector_record() {
-        let mut tape = Cursor::new(vec![
-            0x02u8, 0x01, 0xFF, 0x00, 0x02, 0x01, 0xFF, 0xAA, 0x02, 0x01, 0xFF,
-        ]);
-        let record = ok!(tape.take::<VariationSelector>());
-        assert_eq!(record.character, u24(0x0201FF));
-        assert_eq!(record.default_sequence_offset, 0x000201FF);
-        assert_eq!(record.non_default_sequence_offset, 0xAA0201FF);
     }
 }
