@@ -10,7 +10,6 @@ authors = [
 ]
 description = "The package provides a builder and parser of TrueType fonts."
 documentation = "https://docs.rs/truetype"
-homepage = "https://github.com/bodoni/truetype"
 repository = "https://github.com/bodoni/truetype"
 readme = "README.md"
 categories = ["parsing"]
