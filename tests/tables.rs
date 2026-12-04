@@ -8,6 +8,7 @@ mod tables {
     mod glyph_mapping;
     mod horizontal_header;
     mod horizontal_metrics;
+    mod kerning;
     mod maximum_profile;
     mod names;
     mod offsets;

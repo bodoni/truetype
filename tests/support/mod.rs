@@ -82,6 +82,7 @@ impl Fixture {
                 "cmap" => 4276,
                 "glyf" => 9608,
                 "head" => 316,
+                "kern" => 82856,
                 "loca" => 7728,
                 "maxp" => 408,
                 "name" => 195040,
@@ -102,6 +103,7 @@ impl Fixture {
             Fixture::UbuntuCondensed => match table {
                 "glyf" => 42520,
                 "head" => 348,
+                "kern" => 172840,
                 "loca" => 39992,
                 "maxp" => 440,
                 _ => unreachable!(),
