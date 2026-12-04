@@ -3,63 +3,6 @@ use truetype::value::Read;
 use crate::support::Fixture;
 
 #[test]
-fn header() {
-    use truetype::tables::CharacterMapping;
-
-    let table = ok!(CharacterMapping::read(&mut setup!(SourceSerif, "cmap")));
-    let table = &table.header;
-    assert!(table.version == 0);
-    assert!(table.table_count == 3);
-}
-
-#[test]
-fn encoding_format4() {
-    use truetype::tables::CharacterMapping;
-    use truetype::tables::character_mapping::encoding;
-
-    let table = ok!(CharacterMapping::read(&mut setup!(SourceSerif, "cmap")));
-    let tables = &table.encodings;
-    assert!(tables.len() == 3);
-    match &tables[0] {
-        encoding::Record::Format4(table) => {
-            assert!(table.segment_count_x2 == 2 * 103);
-            assert!(table.search_range == 2 * (1 << 103f64.log2().floor() as usize));
-            assert!(table.end_codes.len() == 103);
-            assert!(table.start_codes.len() == 103);
-            assert!(table.id_deltas.len() == 103);
-            assert!(table.id_range_offsets.len() == 103);
-            assert!(table.glyph_ids.len() == 353);
-            assert!(table.mapping::<u32>() == Fixture::SourceSerif.mappings()[0]);
-        }
-        _ => unreachable!(),
-    }
-    match &tables[2] {
-        encoding::Record::Format4(table) => {
-            assert!(table.segment_count_x2 == 2 * 103);
-        }
-        _ => unreachable!(),
-    }
-}
-
-#[test]
-fn encoding_format6() {
-    use truetype::tables::CharacterMapping;
-    use truetype::tables::character_mapping::encoding;
-
-    let table = ok!(CharacterMapping::read(&mut setup!(SourceSerif, "cmap")));
-    let tables = &table.encodings;
-    assert!(tables.len() == 3);
-    match &tables[1] {
-        encoding::Record::Format6(table) => {
-            assert!(table.first_code == 9);
-            assert!(table.entry_count == 247);
-            assert!(table.glyph_ids.len() == 247);
-        }
-        _ => unreachable!(),
-    }
-}
-
-#[test]
 fn encoding_format12() {
     use truetype::tables::CharacterMapping;
     use truetype::tables::character_mapping::encoding;
@@ -130,6 +73,53 @@ fn encoding_format14() {
 }
 
 #[test]
+fn encoding_format4() {
+    use truetype::tables::CharacterMapping;
+    use truetype::tables::character_mapping::encoding;
+
+    let table = ok!(CharacterMapping::read(&mut setup!(SourceSerif, "cmap")));
+    let tables = &table.encodings;
+    assert!(tables.len() == 3);
+    match &tables[0] {
+        encoding::Record::Format4(table) => {
+            assert!(table.segment_count_x2 == 2 * 103);
+            assert!(table.search_range == 2 * (1 << 103f64.log2().floor() as usize));
+            assert!(table.end_codes.len() == 103);
+            assert!(table.start_codes.len() == 103);
+            assert!(table.id_deltas.len() == 103);
+            assert!(table.id_range_offsets.len() == 103);
+            assert!(table.glyph_ids.len() == 353);
+            assert!(table.mapping::<u32>() == Fixture::SourceSerif.mappings()[0]);
+        }
+        _ => unreachable!(),
+    }
+    match &tables[2] {
+        encoding::Record::Format4(table) => {
+            assert!(table.segment_count_x2 == 2 * 103);
+        }
+        _ => unreachable!(),
+    }
+}
+
+#[test]
+fn encoding_format6() {
+    use truetype::tables::CharacterMapping;
+    use truetype::tables::character_mapping::encoding;
+
+    let table = ok!(CharacterMapping::read(&mut setup!(SourceSerif, "cmap")));
+    let tables = &table.encodings;
+    assert!(tables.len() == 3);
+    match &tables[1] {
+        encoding::Record::Format6(table) => {
+            assert!(table.first_code == 9);
+            assert!(table.entry_count == 247);
+            assert!(table.glyph_ids.len() == 247);
+        }
+        _ => unreachable!(),
+    }
+}
+
+#[test]
 fn encoding_formats() {
     use truetype::tables::CharacterMapping;
     use truetype::tables::character_mapping::encoding;
@@ -185,6 +175,16 @@ fn encoding_mapping() {
 }
 
 #[test]
+fn header() {
+    use truetype::tables::CharacterMapping;
+
+    let table = ok!(CharacterMapping::read(&mut setup!(SourceSerif, "cmap")));
+    let table = &table.header;
+    assert!(table.version == 0);
+    assert!(table.table_count == 3);
+}
+
+#[test]
 fn records() {
     use truetype::tables::CharacterMapping;
 
@@ -209,4 +209,62 @@ fn select() {
     assert!(std::ptr::eq(ok!(table.select()), &table.encodings[0]));
     let table = ok!(CharacterMapping::read(&mut setup!(VeraMono, "cmap")));
     assert!(std::ptr::eq(ok!(table.select()), &table.encodings[1]));
+}
+
+#[test]
+fn write() {
+    use truetype::tables::CharacterMapping;
+    use truetype::tables::character_mapping::encoding;
+    use truetype::value::Write;
+
+    for mut tape in [setup!(MPlus2P, "cmap"), setup!(SourceSerif, "cmap")] {
+        let table = ok!(CharacterMapping::read(&mut tape));
+        let other: CharacterMapping =
+            ok!(Read::read(&mut std::io::Cursor::new(ok!(table.to_bytes()))));
+        assert_eq!(other.records.len(), table.records.len());
+        for (one, other) in table.encodings.iter().zip(other.encodings.iter()) {
+            match (one, other) {
+                (encoding::Record::Format14(one), encoding::Record::Format14(other)) => {
+                    assert_eq!(one.mapping::<u32>(), other.mapping::<u32>());
+                    assert_eq!(
+                        one.default_sequences::<u32>(),
+                        other.default_sequences::<u32>(),
+                    );
+                }
+                (one, other) => assert_eq!(ok!(one.mapping::<u32>()), ok!(other.mapping::<u32>())),
+            }
+        }
+        // Identical encodings are written once.
+        for (i, one) in table.encodings.iter().enumerate() {
+            for (j, another) in table.encodings.iter().enumerate() {
+                if ok!(one.to_bytes()) == ok!(another.to_bytes()) {
+                    assert_eq!(other.records[i].offset, other.records[j].offset);
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn write_from_mapping() {
+    use truetype::tables::CharacterMapping;
+    use truetype::tables::character_mapping::encoding;
+
+    let table = ok!(CharacterMapping::read(&mut setup!(MPlus2P, "cmap")));
+    let mapping = ok!(ok!(table.select()).mapping::<u32>());
+    let other = ok!(encoding::Format12::from_mapping(
+        mapping.iter().map(|(&key, &value)| (key, value))
+    ));
+    assert_eq!(other.mapping::<u32>(), mapping);
+    let other = ok!(encoding::Format4::from_mapping(
+        mapping
+            .iter()
+            .filter(|(key, _)| **key < 0xFFFF)
+            .map(|(&key, &value)| (key as u16, value))
+    ));
+    let expected = mapping
+        .into_iter()
+        .filter(|(key, _)| *key < 0xFFFF)
+        .collect::<std::collections::HashMap<_, _>>();
+    assert_eq!(other.mapping::<u32>(), expected);
 }

@@ -18,6 +18,7 @@ pub struct Table {
 }
 
 table! {
+    @write
     /// The header of a character-to-glyph mapping.
     #[derive(Copy)]
     pub Header {
@@ -27,6 +28,7 @@ table! {
 }
 
 table! {
+    @write
     /// A record of a character-to-glyph mapping.
     #[derive(Copy)]
     pub Record {
@@ -76,6 +78,49 @@ impl crate::value::Read for Table {
             records,
             encodings,
         })
+    }
+}
+
+impl crate::value::Write for Table {
+    fn write<T: crate::tape::Write>(&self, tape: &mut T) -> Result<()> {
+        // The count and the offsets are computed, and identical encodings are written once.
+        if self.records.len() != self.encodings.len() {
+            raise!("found a malformed character-to-glyph mapping");
+        }
+        let count = match u16::try_from(self.records.len()) {
+            Ok(value) => value,
+            _ => raise!("found too many encodings in a character-to-glyph mapping"),
+        };
+        let mut data: Vec<Vec<u8>> = vec![];
+        let mut positions: Vec<usize> = vec![];
+        let mut offsets = Vec::with_capacity(self.encodings.len());
+        let mut offset = 4 + 8 * self.records.len();
+        for encoding in self.encodings.iter() {
+            let value = crate::value::Write::to_bytes(encoding)?;
+            match data.iter().position(|other| *other == value) {
+                Some(index) => offsets.push(positions[index]),
+                _ => {
+                    offsets.push(offset);
+                    positions.push(offset);
+                    offset += value.len();
+                    data.push(value);
+                }
+            }
+        }
+        if offset > u32::MAX as usize {
+            raise!("found too large a character-to-glyph mapping");
+        }
+        tape.give(&self.header.version)?;
+        tape.give(&count)?;
+        for (record, offset) in self.records.iter().zip(offsets) {
+            tape.give(&record.platform_id)?;
+            tape.give(&record.encoding_id)?;
+            tape.give(&(offset as u32))?;
+        }
+        for value in data {
+            tape.give_bytes(&value)?;
+        }
+        Ok(())
     }
 }
 

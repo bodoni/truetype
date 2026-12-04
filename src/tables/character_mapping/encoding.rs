@@ -1,11 +1,11 @@
 //! Encodings.
 
 use std::cmp::Eq;
-use std::collections::HashMap;
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::hash::Hash;
 
-use crate::tables::character_mapping::{group, selector};
-use crate::{GlyphID, Result};
+use crate::tables::character_mapping::{group, selector, sequence};
+use crate::{GlyphID, Result, u24};
 
 /// An encoding of a character-to-glyph mapping.
 #[derive(Clone, Debug)]
@@ -25,6 +25,7 @@ pub enum Record {
 }
 
 table! {
+    @write
     /// A character-to-glyph encoding in format 0.
     pub Format0 {
         format   (u16) = { 0 }, // format
@@ -38,6 +39,7 @@ table! {
 }
 
 table! {
+    @write
     /// A character-to-glyph encoding in format 4.
     pub Format4 {
         format           (u16) = { 4 }, // format
@@ -73,6 +75,7 @@ table! {
 }
 
 table! {
+    @write
     /// A character-to-glyph encoding in format 6.
     pub Format6 {
         format      (u16) = { 6 }, // format
@@ -88,6 +91,7 @@ table! {
 }
 
 table! {
+    @write
     /// A character-to-glyph encoding in format 12.
     pub Format12 {
         format      (u16) = { 12 }, // format
@@ -168,6 +172,21 @@ impl crate::value::Read for Record {
     }
 }
 
+impl crate::value::Write for Record {
+    fn write<T: crate::tape::Write>(&self, tape: &mut T) -> Result<()> {
+        match self {
+            Self::Format0(value) => tape.give(value),
+            Self::Format4(value) => tape.give(value),
+            Self::Format6(value) => tape.give(value),
+            Self::Format12(value) => tape.give(value),
+            Self::Format14(value) => tape.give(value),
+            Self::Unknown(format) => {
+                raise!("found an unknown format of the character-to-glyph encoding ({format})")
+            }
+        }
+    }
+}
+
 impl Format0 {
     /// Return the ranges of character codes.
     #[inline]
@@ -186,6 +205,67 @@ impl Format0 {
 }
 
 impl Format4 {
+    /// Create an instance given a mapping from characters to glyphs.
+    ///
+    /// The characters mapped to glyph zero and character 0xFFFF, which is reserved, are skipped.
+    /// Each run of consecutive characters becomes a segment, which maps by a delta when the glyphs
+    /// are consecutive as well and via the array of glyphs otherwise.
+    pub fn from_mapping<T: IntoIterator<Item = (u16, GlyphID)>>(mapping: T) -> Result<Self> {
+        let mut runs: Vec<Vec<(u16, GlyphID)>> = vec![];
+        for (code, glyph_id) in mapping
+            .into_iter()
+            .filter(|(code, glyph_id)| *code != 0xFFFF && *glyph_id != 0)
+            .collect::<BTreeMap<_, _>>()
+        {
+            match runs.last_mut() {
+                Some(run) if run[run.len() - 1].0 + 1 == code => run.push((code, glyph_id)),
+                _ => runs.push(vec![(code, glyph_id)]),
+            }
+        }
+        let segment_count = runs.len() + 1;
+        let mut table = Self {
+            format: 4,
+            ..Default::default()
+        };
+        for (i, run) in runs.iter().enumerate() {
+            table.start_codes.push(run[0].0);
+            table.end_codes.push(run[run.len() - 1].0);
+            let delta = run[0].1.wrapping_sub(run[0].0);
+            if run
+                .iter()
+                .all(|(code, glyph_id)| glyph_id.wrapping_sub(*code) == delta)
+            {
+                table.id_deltas.push(delta as i16);
+                table.id_range_offsets.push(0);
+            } else {
+                // The offset is from the entry of the segment to the first glyph of the run.
+                match u16::try_from(2 * (segment_count - i + table.glyph_ids.len())) {
+                    Ok(value) => table.id_range_offsets.push(value),
+                    _ => raise!("found too many characters for a character-to-glyph encoding"),
+                }
+                table.id_deltas.push(0);
+                table
+                    .glyph_ids
+                    .extend(run.iter().map(|(_, glyph_id)| *glyph_id));
+            }
+        }
+        // The specification prescribes the last segment to map character 0xFFFF to glyph zero.
+        table.start_codes.push(0xFFFF);
+        table.end_codes.push(0xFFFF);
+        table.id_deltas.push(1);
+        table.id_range_offsets.push(0);
+        table.size = match u16::try_from(16 + 8 * segment_count + 2 * table.glyph_ids.len()) {
+            Ok(value) => value,
+            _ => raise!("found too many characters for a character-to-glyph encoding"),
+        };
+        let power: usize = 1 << segment_count.ilog2();
+        table.segment_count_x2 = 2 * segment_count as u16;
+        table.search_range = 2 * power as u16;
+        table.entry_selector = power.ilog2() as u16;
+        table.range_shift = table.segment_count_x2 - table.search_range;
+        Ok(table)
+    }
+
     /// Return the ranges of character codes.
     pub fn codes<T: From<u16>>(&self) -> Vec<(T, T)> {
         let segment_count = self.segment_count();
@@ -281,6 +361,44 @@ impl Format6 {
 }
 
 impl Format12 {
+    /// Create an instance given a mapping from characters to glyphs.
+    ///
+    /// The characters mapped to glyph zero are skipped. Each run of consecutive characters mapped
+    /// to consecutive glyphs becomes a group.
+    pub fn from_mapping<T: IntoIterator<Item = (u32, GlyphID)>>(mapping: T) -> Result<Self> {
+        let mut groups: Vec<group::Record> = vec![];
+        for (code, glyph_id) in mapping
+            .into_iter()
+            .filter(|(_, glyph_id)| *glyph_id != 0)
+            .collect::<BTreeMap<_, _>>()
+        {
+            match groups.last_mut() {
+                Some(group)
+                    if group.end_code + 1 == code
+                        && group.start_glyph_id + (code - group.start_code) == glyph_id as u32 =>
+                {
+                    group.end_code = code;
+                }
+                _ => groups.push(group::Record {
+                    start_code: code,
+                    end_code: code,
+                    start_glyph_id: glyph_id as u32,
+                }),
+            }
+        }
+        Ok(Self {
+            format: 12,
+            reserved: 0,
+            size: match u32::try_from(16 + 12 * groups.len()) {
+                Ok(value) => value,
+                _ => raise!("found too many characters for a character-to-glyph encoding"),
+            },
+            language: 0,
+            group_count: groups.len() as u32,
+            groups,
+        })
+    }
+
     /// Return the ranges of character codes.
     pub fn codes<T: From<u32>>(&self) -> Vec<(T, T)> {
         self.groups
@@ -305,6 +423,107 @@ impl Format12 {
 }
 
 impl Format14 {
+    /// Create an instance given the variation sequences making use of the glyphs given by the
+    /// other encodings and those mapped to glyphs of their own.
+    ///
+    /// The variation sequences are pairs of a character and a variation selector.
+    pub fn from_sequences<T, U>(default: T, non_default: U) -> Result<Self>
+    where
+        T: IntoIterator<Item = (u32, u32)>,
+        U: IntoIterator<Item = ((u32, u32), GlyphID)>,
+    {
+        type Sequences = (BTreeSet<u32>, BTreeMap<u32, GlyphID>);
+        let mut sequences = BTreeMap::<u32, Sequences>::new();
+        for (character, selector) in default {
+            sequences.entry(selector).or_default().0.insert(character);
+        }
+        for ((character, selector), glyph_id) in non_default {
+            sequences
+                .entry(selector)
+                .or_default()
+                .1
+                .insert(character, glyph_id);
+        }
+        let character = |value: u32| -> Result<u24> {
+            if value > 0xFFFFFF {
+                raise!("found too large a character for a character-to-glyph encoding");
+            }
+            Ok(u24(value))
+        };
+        let mut selectors = Vec::with_capacity(sequences.len());
+        for (selector, (default, non_default)) in sequences {
+            let mut ranges: Vec<sequence::range::Record> = vec![];
+            for value in default {
+                match ranges.last_mut() {
+                    Some(range)
+                        if u32::from(range.start_character) + range.additional_count as u32 + 1
+                            == value
+                            && range.additional_count < u8::MAX =>
+                    {
+                        range.additional_count += 1;
+                    }
+                    _ => ranges.push(sequence::range::Record {
+                        start_character: character(value)?,
+                        additional_count: 0,
+                    }),
+                }
+            }
+            let mappings = non_default
+                .into_iter()
+                .map(|(value, glyph_id)| {
+                    Ok(sequence::mapping::Record {
+                        character: character(value)?,
+                        glyph_id,
+                    })
+                })
+                .collect::<Result<Vec<_>>>()?;
+            selectors.push(selector::Record {
+                character: character(selector)?,
+                default_sequence_offset: 0,
+                non_default_sequence_offset: 0,
+                default_sequences: (!ranges.is_empty()).then_some(sequence::Default {
+                    range_count: ranges.len() as u32,
+                    ranges,
+                }),
+                non_default_sequences: (!mappings.is_empty()).then_some(sequence::NonDefault {
+                    mapping_count: mappings.len() as u32,
+                    mappings,
+                }),
+            });
+        }
+        let (size, offsets) = measure(&selectors)?;
+        for (selector, (default, non_default)) in selectors.iter_mut().zip(offsets) {
+            selector.default_sequence_offset = default;
+            selector.non_default_sequence_offset = non_default;
+        }
+        Ok(Self {
+            format: 14,
+            size,
+            selector_count: selectors.len() as u32,
+            selectors,
+        })
+    }
+
+    /// Return the variation sequences making use of the glyphs given by the other encodings.
+    ///
+    /// The variation sequences are pairs of a character and a variation selector.
+    pub fn default_sequences<T: From<u32> + Eq + Hash>(&self) -> HashSet<(T, T)> {
+        let mut result = HashSet::new();
+        for selector in self.selectors.iter() {
+            let ranges = selector
+                .default_sequences
+                .iter()
+                .flat_map(|table| table.ranges.iter());
+            for range in ranges {
+                let start = u32::from(range.start_character);
+                for value in start..=(start + range.additional_count as u32) {
+                    result.insert((value.into(), u32::from(selector.character).into()));
+                }
+            }
+        }
+        result
+    }
+
     /// Return the mapping from variation sequences to glyphs.
     ///
     /// The keys are pairs of a character and a variation selector. Only those variation sequences
@@ -331,15 +550,99 @@ impl Format14 {
     }
 }
 
+impl crate::value::Write for Format14 {
+    fn write<T: crate::tape::Write>(&self, tape: &mut T) -> Result<()> {
+        // The size and the offsets are computed, and the sequences follow the selectors.
+        let (size, offsets) = measure(&self.selectors)?;
+        tape.give(&self.format)?;
+        tape.give(&size)?;
+        tape.give(&(self.selectors.len() as u32))?;
+        for (selector, (default, non_default)) in self.selectors.iter().zip(offsets) {
+            tape.give(&selector.character)?;
+            tape.give(&default)?;
+            tape.give(&non_default)?;
+        }
+        for selector in self.selectors.iter() {
+            if let Some(ref table) = selector.default_sequences {
+                tape.give(table)?;
+            }
+            if let Some(ref table) = selector.non_default_sequences {
+                tape.give(table)?;
+            }
+        }
+        Ok(())
+    }
+}
+
+// Return the size of an encoding in format 14 and the offsets of the sequences of each selector.
+fn measure(selectors: &[selector::Record]) -> Result<(u32, Vec<(u32, u32)>)> {
+    let mut size = 10 + 11 * selectors.len();
+    let mut offsets = Vec::with_capacity(selectors.len());
+    for selector in selectors {
+        let mut offset = |count: Option<usize>, unit: usize| match count {
+            Some(count) => {
+                let value = size;
+                size += 4 + unit * count;
+                value
+            }
+            _ => 0,
+        };
+        let default = offset(
+            selector
+                .default_sequences
+                .as_ref()
+                .map(|table| table.ranges.len()),
+            4,
+        );
+        let non_default = offset(
+            selector
+                .non_default_sequences
+                .as_ref()
+                .map(|table| table.mappings.len()),
+            5,
+        );
+        offsets.push((default as u32, non_default as u32));
+    }
+    match u32::try_from(size) {
+        Ok(value) => Ok((value, offsets)),
+        _ => raise!("found too large a character-to-glyph encoding"),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use std::io::Cursor;
 
-    use super::Format14;
+    use std::collections::HashMap;
+
+    use super::{Format4, Format12, Format14};
     use crate::tape::Read;
     use crate::u24;
+    use crate::value::Write;
 
     macro_rules! ok(($result:expr) => ($result.unwrap()));
+
+    #[test]
+    fn format12_from_mapping() {
+        let mapping = HashMap::from([
+            (0x20, 1),
+            (0x21, 2),
+            (0x22, 4),
+            (0x1F600, 5),
+            (0x1F601, 6),
+            (0x1F602, 0),
+        ]);
+        let table = ok!(Format12::from_mapping(
+            mapping.iter().map(|(&key, &value)| (key, value))
+        ));
+        assert_eq!(table.groups.len(), 3);
+        let data = ok!(table.to_bytes());
+        assert_eq!(data.len(), table.size as usize);
+        let other = ok!(Cursor::new(data).take::<Format12>());
+        let mut expected = mapping;
+        expected.remove(&0x1F602);
+        assert_eq!(other.mapping::<u32>(), expected);
+    }
 
     #[test]
     fn format14() {
@@ -380,5 +683,62 @@ mod tests {
         assert_eq!(mapping.len(), 2);
         assert_eq!(mapping[&(0x4E00, 0xE0100)], 5);
         assert_eq!(mapping[&(0x20000, 0xE0100)], 6);
+        assert_eq!(
+            table.default_sequences::<u32>(),
+            [(0x41, 0xFE00), (0x42, 0xFE00), (0x43, 0xFE00)].into(),
+        );
+    }
+
+    #[test]
+    fn format14_from_sequences() {
+        let default = [
+            (0x41, 0xFE00),
+            (0x42, 0xFE00),
+            (0x44, 0xFE00),
+            (0x4E00, 0xE0100),
+        ];
+        let non_default = [((0x4E00, 0xE0101), 5), ((0x20000, 0xE0101), 6)];
+        let table = ok!(Format14::from_sequences(default, non_default));
+        assert_eq!(table.selectors.len(), 3);
+        let data = ok!(table.to_bytes());
+        assert_eq!(data.len(), table.size as usize);
+        let other = ok!(Cursor::new(data).take::<Format14>());
+        assert_eq!(other.default_sequences::<u32>(), default.into());
+        assert_eq!(other.mapping::<u32>(), non_default.into());
+        let ranges = &ok!(other.selectors[0].default_sequences.as_ref()).ranges;
+        assert_eq!(ranges.len(), 2);
+        assert_eq!(ranges[0].additional_count, 1);
+    }
+
+    #[test]
+    fn format4_from_mapping() {
+        // Characters 0x20–0x22 map to consecutive glyphs, 0x41–0x42 do not, 0x100 stands alone,
+        // and 0x101 maps to glyph zero.
+        let mapping = HashMap::from([
+            (0x20, 1),
+            (0x21, 2),
+            (0x22, 3),
+            (0x41, 10),
+            (0x42, 5),
+            (0x100, 7),
+            (0x101, 0),
+        ]);
+        let table = ok!(Format4::from_mapping(
+            mapping.iter().map(|(&key, &value)| (key, value))
+        ));
+        assert_eq!(table.segment_count_x2, 2 * 4);
+        assert_eq!(table.search_range, 8);
+        assert_eq!(table.entry_selector, 2);
+        assert_eq!(table.range_shift, 0);
+        assert_eq!(table.glyph_ids, [10, 5]);
+        let data = ok!(table.to_bytes());
+        assert_eq!(data.len(), table.size as usize);
+        let other = ok!(Cursor::new(data).take::<Format4>());
+        let mut expected = mapping
+            .into_iter()
+            .map(|(key, value)| (key as u32, value))
+            .collect::<HashMap<_, _>>();
+        expected.remove(&0x101);
+        assert_eq!(other.mapping::<u32>(), expected);
     }
 }

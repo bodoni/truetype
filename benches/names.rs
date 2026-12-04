@@ -36,6 +36,7 @@ fn write(bencher: &mut Bencher) {
     let table = ok!(Names::read(&mut file));
     bencher.iter(|| {
         let mut cursor = Cursor::new(vec![]);
-        black_box(ok!(table.write(&mut cursor)));
+        ok!(table.write(&mut cursor));
+        black_box(cursor);
     });
 }

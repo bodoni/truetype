@@ -4,6 +4,7 @@ pub mod mapping;
 pub mod range;
 
 table! {
+    @write
     /// A default variation-sequence table.
     pub Default { // DefaultUVS
         range_count (u32), // numUnicodeValueRanges
@@ -15,6 +16,7 @@ table! {
 }
 
 table! {
+    @write
     /// A non-default variation-sequence table.
     pub NonDefault { // NonDefaultUVS
         mapping_count (u32), // numUVSMappings
