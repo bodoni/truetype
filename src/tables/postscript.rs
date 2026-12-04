@@ -16,6 +16,7 @@ pub enum Table {
 }
 
 table! {
+    @write
     /// A PostScript table of version 1.
     #[derive(Copy)]
     pub Version1 {
@@ -58,14 +59,47 @@ table! {
 /// A PostScript table of version 3.
 pub type Version3 = Version1;
 
+impl Table {
+    /// Convert to version 3, which keeps the header and drops the glyph names.
+    pub fn to_version3(&self) -> Version3 {
+        let mut table = match self {
+            Self::Version1(table) | Self::Version3(table) => *table,
+            Self::Version2(table) => Version3 {
+                version: table.version,
+                italic_angle: table.italic_angle,
+                underline_position: table.underline_position,
+                underline_thickness: table.underline_thickness,
+                is_fixed_pitch: table.is_fixed_pitch,
+                min_memory_type42: table.min_memory_type42,
+                max_memory_type42: table.max_memory_type42,
+                min_memory_type1: table.min_memory_type1,
+                max_memory_type1: table.max_memory_type1,
+            },
+        };
+        table.version = q32(0x00030000);
+        table
+    }
+}
+
 impl crate::value::Read for Table {
     fn read<T: crate::tape::Read>(tape: &mut T) -> Result<Self> {
         Ok(match tape.peek::<q32>()? {
             q32(0x00010000) => Table::Version1(tape.take()?),
             q32(0x00020000) => Table::Version2(tape.take()?),
             q32(0x00030000) => Table::Version3(tape.take()?),
-            _ => raise!("found an unknown version of the Table table"),
+            _ => raise!("found an unknown version of the PostScript table"),
         })
+    }
+}
+
+impl crate::value::Write for Table {
+    fn write<T: crate::tape::Write>(&self, tape: &mut T) -> Result<()> {
+        match self {
+            Self::Version1(table) | Self::Version3(table) => tape.give(table),
+            Self::Version2(_) => {
+                raise!("found a PostScript table of version 2, which cannot be written")
+            }
+        }
     }
 }
 
