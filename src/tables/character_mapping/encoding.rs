@@ -423,21 +423,22 @@ impl Format12 {
 }
 
 impl Format14 {
-    /// Create an instance given the variation sequences making use of the glyphs given by the
-    /// other encodings and those mapped to glyphs of their own.
+    /// Create an instance given a mapping from variation sequences to glyphs and the variation
+    /// sequences making use of the glyphs given by the other encodings.
     ///
-    /// The variation sequences are pairs of a character and a variation selector.
-    pub fn from_sequences<T, U>(default: T, non_default: U) -> Result<Self>
+    /// The variation sequences are pairs of a character and a variation selector, as in
+    /// [`Self::mapping`] and [`Self::default_sequences`].
+    pub fn from_mapping<T, U>(mapping: T, default_sequences: U) -> Result<Self>
     where
-        T: IntoIterator<Item = (u32, u32)>,
-        U: IntoIterator<Item = ((u32, u32), GlyphID)>,
+        T: IntoIterator<Item = ((u32, u32), GlyphID)>,
+        U: IntoIterator<Item = (u32, u32)>,
     {
         type Sequences = (BTreeSet<u32>, BTreeMap<u32, GlyphID>);
         let mut sequences = BTreeMap::<u32, Sequences>::new();
-        for (character, selector) in default {
+        for (character, selector) in default_sequences {
             sequences.entry(selector).or_default().0.insert(character);
         }
-        for ((character, selector), glyph_id) in non_default {
+        for ((character, selector), glyph_id) in mapping {
             sequences
                 .entry(selector)
                 .or_default()
@@ -690,7 +691,7 @@ mod tests {
     }
 
     #[test]
-    fn format14_from_sequences() {
+    fn format14_from_mapping() {
         let default = [
             (0x41, 0xFE00),
             (0x42, 0xFE00),
@@ -698,7 +699,7 @@ mod tests {
             (0x4E00, 0xE0100),
         ];
         let non_default = [((0x4E00, 0xE0101), 5), ((0x20000, 0xE0101), 6)];
-        let table = ok!(Format14::from_sequences(default, non_default));
+        let table = ok!(Format14::from_mapping(non_default, default));
         assert_eq!(table.selectors.len(), 3);
         let data = ok!(table.to_bytes());
         assert_eq!(data.len(), table.size as usize);
