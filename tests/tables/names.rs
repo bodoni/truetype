@@ -21,7 +21,7 @@ mod aoboshi_one {
             .iter()
             .map(|(ids, value)| (ids, value.unwrap_or_default()));
         let language_tags = table.language_tags().map(Option::unwrap_or_default);
-        let table = ok!(Names::from_iter(
+        let table = ok!(Names::from_records(
             records,
             language_tags,
             &mut Default::default(),
@@ -72,7 +72,7 @@ mod open_sans {
 
         let records = one.iter().map(|(ids, value)| (ids, ok!(value)));
         let language_tags = one.language_tags().map(Option::unwrap);
-        let other = ok!(Names::from_iter(
+        let other = ok!(Names::from_records(
             records,
             language_tags,
             &mut Default::default(),

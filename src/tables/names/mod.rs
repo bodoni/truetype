@@ -135,8 +135,8 @@ impl Table {
         })
     }
 
-    /// Create an instance from an iterator over name records.
-    pub fn from_iter<T, U, V, W>(
+    /// Create an instance given name records and language tags.
+    pub fn from_records<T, U, V, W>(
         records: T,
         language_tags: U,
         context: &mut Context,
