@@ -56,7 +56,7 @@ impl<'l> crate::walue::Read<'l> for Table {
                 raise!("found a malformed glyph-to-location mapping at index {}", $index)
             );
             ($index:ident, $error:ident) => (
-                raise!(@from $error, "found a malformed glyph-to-location mapping at index {}", $index)
+                raise!(@context $error, "found a malformed glyph-to-location mapping at index {}", $index)
             );
         );
         let offsets: Vec<_> = match mapping {
@@ -79,7 +79,7 @@ impl<'l> crate::walue::Read<'l> for Table {
                 glyphs.push(None);
                 continue;
             }
-            match jump_take!(tape, position, offsets[i]) {
+            match tape.jump_take(position, offsets[i]) {
                 Ok(glyph) => glyphs.push(Some(glyph)),
                 Err(error) => reject!(i, error),
             }

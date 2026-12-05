@@ -78,6 +78,8 @@ impl crate::value::Write for Tag {
     }
 }
 
+graph! { Tag }
+
 #[cfg(test)]
 mod tests {
     use std::io::Cursor;

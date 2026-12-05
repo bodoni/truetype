@@ -3,6 +3,7 @@
 use crate::tables::glyph_data::description;
 
 table! {
+    @read
     /// A glyph.
     pub Record { // Glyph Header
         contour_count (i16), // numberOfContours

@@ -16,7 +16,6 @@ pub enum Table {
 }
 
 table! {
-    @write
     /// A PostScript table of version 1.
     #[derive(Copy)]
     pub Version1 {
@@ -33,22 +32,20 @@ table! {
 }
 
 table! {
+    @read
     /// A PostScript table of version 2.
     pub Version2 {
-        version             (q32), // version
-        italic_angle        (q32), // italicAngle
-        underline_position  (i16), // underlinePosition
-        underline_thickness (i16), // underlineThickness
-        is_fixed_pitch      (u32), // isFixedPitch
-        min_memory_type42   (u32), // minMemType42
-        max_memory_type42   (u32), // maxMemType42
-        min_memory_type1    (u32), // minMemType1
-        max_memory_type1    (u32), // maxMemType1
-        glyph_count         (u16), // numberOfGlyphs
-
-        glyph_name_indices (Vec<u16>) |this, tape| { // glyphNameIndex
-            tape.take_given(this.glyph_count as usize)
-        },
+        version             (q32     ),               // version
+        italic_angle        (q32     ),               // italicAngle
+        underline_position  (i16     ),               // underlinePosition
+        underline_thickness (i16     ),               // underlineThickness
+        is_fixed_pitch      (u32     ),               // isFixedPitch
+        min_memory_type42   (u32     ),               // minMemType42
+        max_memory_type42   (u32     ),               // maxMemType42
+        min_memory_type1    (u32     ),               // minMemType1
+        max_memory_type1    (u32     ),               // maxMemType1
+        glyph_count         (u16     ),               // numberOfGlyphs
+        glyph_name_indices  (Vec<u16>) [glyph_count], // glyphNameIndex
 
         glyph_names (Vec<String>) |this, tape| { // names
             read_pascal_strings(tape, &this.glyph_name_indices)

@@ -3,7 +3,6 @@
 use crate::{GlyphID, u24};
 
 table! {
-    @write
     /// A mapping from a character to a glyph.
     #[derive(Copy)]
     pub Record { // UVSMapping

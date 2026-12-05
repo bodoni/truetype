@@ -3,7 +3,6 @@
 use crate::GlyphID;
 
 table! {
-    @write
     /// A kerning pair.
     #[derive(Copy)]
     pub Record { // KernPair

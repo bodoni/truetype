@@ -7,18 +7,17 @@ pub mod macintosh;
 use crate::{Result, q32};
 
 table! {
-    @write
     /// A font header.
     #[derive(Copy)]
     pub Table {
         major_version (u16) = { 1 }, // majorVersion
 
         minor_version (u16) |_, tape| { // minorVersion
-            if cfg!(feature = "ignore-invalid-font-header-versions") {
-                tape.take()
-            } else {
-                Ok(table! { @read Table, this.minor_version, tape [] [u16] [{ 0 }] })
+            let value = tape.take()?;
+            if value != 0 && !cfg!(feature = "ignore-invalid-font-header-versions") {
+                raise!("found an unknown minor version of the font header ({value})");
             }
+            Ok(value)
         },
                                                        //
         revision             (q32             ), // fontRevision

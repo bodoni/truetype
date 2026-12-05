@@ -1,14 +1,14 @@
 //! Builder and parser of TrueType fonts.
 
-#[macro_use(choices, dereference, flags, jump_take, jump_take_maybe, raise, table)]
-extern crate typeface;
+#[macro_use(choices, dereference, flags, graph, raise, table)]
+extern crate bytewise;
 
 pub mod tables;
 
 mod font;
 mod tag;
 
-pub use typeface::{Error, Result, q16, q32, tape, u24, value, walue};
+pub use bytewise::{Error, Result, q16, q32, tape, u24, value, walue};
 
 pub use font::write;
 pub use tag::Tag;

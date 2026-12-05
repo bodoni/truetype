@@ -17,9 +17,4 @@ flags! {
 flags!(@read pub Flags(u16));
 
 #[cfg(feature = "ignore-invalid-embedding-flags")]
-impl crate::value::Read for Flags {
-    #[inline]
-    fn read<T: crate::tape::Read>(tape: &mut T) -> crate::Result<Self> {
-        Ok(Self(tape.take()?))
-    }
-}
+flags!(@read @lenient pub Flags(u16));

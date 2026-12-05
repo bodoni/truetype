@@ -3,7 +3,6 @@
 use crate::u24;
 
 table! {
-    @write
     /// A range of characters.
     #[derive(Copy)]
     pub Record { // UnicodeRange

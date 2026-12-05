@@ -14,7 +14,6 @@ pub struct Table {
 }
 
 table! {
-    @write
     /// The header of a kerning table.
     #[derive(Copy)]
     pub Header {

@@ -10,12 +10,12 @@ use crate::tag::Tag;
 /// The tables are written in the given order, whereas the records in the offset table are sorted
 /// by tag, as required by the format. The checksum of each table is computed, and the checksum
 /// adjustment in the font header is set accordingly.
-pub fn write<T, I, U>(tape: &mut T, version: Tag, tables: I) -> Result<()>
+pub fn write<T, U, V>(tape: &mut T, version: Tag, tables: U) -> Result<()>
 where
     T: crate::tape::Read + crate::tape::Write,
-    I: IntoIterator<Item = (Tag, U)>,
-    I::IntoIter: ExactSizeIterator,
-    U: AsRef<[u8]>,
+    U: IntoIterator<Item = (Tag, V)>,
+    U::IntoIter: ExactSizeIterator,
+    V: AsRef<[u8]>,
 {
     if !Header::accept(&version) {
         raise!("found an unknown font format");

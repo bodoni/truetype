@@ -6,7 +6,6 @@ use crate::Result;
 use crate::tag::Tag;
 
 table! {
-    @write
     /// An offset table.
     pub Table {
         header (Header),
@@ -18,7 +17,6 @@ table! {
 }
 
 table! {
-    @write
     /// The header of an offset table.
     #[derive(Copy)]
     pub Header {
@@ -38,7 +36,6 @@ table! {
 }
 
 table! {
-    @write
     /// A record of an offset table.
     #[derive(Copy)]
     pub Record {

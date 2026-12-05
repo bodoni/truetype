@@ -18,7 +18,6 @@ pub struct Table {
 }
 
 table! {
-    @write
     /// The header of a character-to-glyph mapping.
     #[derive(Copy)]
     pub Header {
@@ -28,7 +27,6 @@ table! {
 }
 
 table! {
-    @write
     /// A record of a character-to-glyph mapping.
     #[derive(Copy)]
     pub Record {

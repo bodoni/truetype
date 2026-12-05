@@ -355,7 +355,6 @@ choices! {
 }
 
 table! {
-    @write
     /// A language tag.
     #[derive(Copy)]
     pub Tag { // LangTagRecord
@@ -415,6 +414,8 @@ impl crate::value::Write for ID {
         tape.give(&u16::from(*self))
     }
 }
+
+graph! { @write ID }
 
 impl From<ID> for u16 {
     fn from(value: ID) -> Self {

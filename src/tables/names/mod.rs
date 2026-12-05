@@ -25,17 +25,12 @@ pub enum Table {
 }
 
 table! {
-    @position
-    @write
     /// A naming table in format 0.
     pub Format0 {
-        format (u16), // format
-        count  (u16), // count
-        offset (u16), // stringOffset
-
-        records (Vec<Record>) |this, tape, _| { // nameRecord
-            tape.take_given(this.count as usize)
-        },
+        format  (u16        ),         // format
+        count   (u16        ),         // count
+        offset  (u16        ),         // stringOffset
+        records (Vec<Record>) [count], // nameRecord
 
         data (Vec<u8>) |this, tape, position| {
             tape.jump(position + this.offset as u64)?;
@@ -45,23 +40,14 @@ table! {
 }
 
 table! {
-    @position
-    @write
     /// A naming table in format 1.
     pub Format1 {
-        format (u16), // format
-        count  (u16), // count
-        offset (u16), // stringOffset
-
-        records (Vec<Record>) |this, tape, _| { // nameRecord
-            tape.take_given(this.count as usize)
-        },
-
-        language_tag_count (u16), // langTagCount
-
-        language_tags (Vec<language::Tag>) |this, tape, _| { // langTagRecord
-            tape.take_given(this.language_tag_count as usize)
-        },
+        format             (u16               ),                      // format
+        count              (u16               ),                      // count
+        offset             (u16               ),                      // stringOffset
+        records            (Vec<Record>       ) [count],              // nameRecord
+        language_tag_count (u16               ),                      // langTagCount
+        language_tags      (Vec<language::Tag>) [language_tag_count], // langTagRecord
 
         data (Vec<u8>) |this, tape, position| {
             tape.jump(position + this.offset as u64)?;
@@ -71,7 +57,6 @@ table! {
 }
 
 table! {
-    @write
     /// A record of a naming table.
     #[derive(Copy)]
     pub Record { // NameRecord

@@ -3,6 +3,7 @@
 use crate::{GlyphID, Result, q16};
 
 table! {
+    @read
     /// A component of a composite glyph.
     #[derive(Copy)]
     pub Record { // Component Glyph Table
@@ -43,12 +44,7 @@ flags! {
 flags!(@read pub Flags(u16));
 
 #[cfg(feature = "ignore-invalid-component-flags")]
-impl crate::value::Read for Flags {
-    #[inline]
-    fn read<T: crate::tape::Read>(tape: &mut T) -> Result<Self> {
-        Ok(Self(tape.take()?))
-    }
-}
+flags!(@read @lenient pub Flags(u16));
 
 /// Arguments of a component.
 #[derive(Clone, Copy, Debug)]

@@ -3,6 +3,7 @@
 //! [1]: https://learn.microsoft.com/en-us/typography/opentype/spec/hhea
 
 table! {
+    @read
     /// A horizontal header.
     #[derive(Copy)]
     pub Table {

@@ -14,6 +14,7 @@ pub enum Table {
 }
 
 table! {
+    @read
     /// A maximum profile of version 0.5.
     #[derive(Copy)]
     pub Version0 {
@@ -23,6 +24,7 @@ table! {
 }
 
 table! {
+    @read
     /// A maximum profile of version 1.
     #[derive(Copy)]
     pub Version1 {

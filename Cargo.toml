@@ -1,6 +1,6 @@
 [package]
 name = "truetype"
-version = "0.52.1"
+version = "0.53.0"
 edition = "2024"
 license = "Apache-2.0 OR MIT"
 authors = [
@@ -17,7 +17,7 @@ keywords = ["font", "truetype", "typeface", "typography"]
 exclude = ["tests/fixtures/*"]
 
 [dependencies]
-typeface = "0.7"
+bytewise = "0.8"
 
 [features]
 # https://github.com/google/fonts/issues/5551

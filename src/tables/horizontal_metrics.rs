@@ -16,6 +16,7 @@ table! {
 }
 
 table! {
+    @read
     /// A record of horizontal metrics.
     #[derive(Copy)]
     pub Record { // longHorMetric

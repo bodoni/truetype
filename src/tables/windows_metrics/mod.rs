@@ -26,6 +26,7 @@ pub enum Table {
 }
 
 table! {
+    @read
     /// OS/2 and Windows metrics of version 0.
     #[derive(Copy)]
     pub Version0 {
@@ -63,6 +64,7 @@ table! {
 }
 
 table! {
+    @read
     /// OS/2 and Windows metrics of version 1.
     #[derive(Copy)]
     pub Version1 {
@@ -102,6 +104,7 @@ table! {
 }
 
 table! {
+    @read
     /// OS/2 and Windows metrics of version 2.
     #[derive(Copy)]
     pub Version2 {
@@ -152,6 +155,7 @@ pub type Version3 = Version2;
 pub type Version4 = Version2;
 
 table! {
+    @read
     /// OS/2 and Windows metrics of version 5.
     #[derive(Copy)]
     pub Version5 {

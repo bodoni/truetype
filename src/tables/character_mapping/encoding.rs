@@ -25,7 +25,6 @@ pub enum Record {
 }
 
 table! {
-    @write
     /// A character-to-glyph encoding in format 0.
     pub Format0 {
         format   (u16) = { 0 }, // format
@@ -39,7 +38,6 @@ table! {
 }
 
 table! {
-    @write
     /// A character-to-glyph encoding in format 4.
     pub Format4 {
         format           (u16) = { 4 }, // format
@@ -75,54 +73,46 @@ table! {
 }
 
 table! {
-    @write
     /// A character-to-glyph encoding in format 6.
     pub Format6 {
-        format      (u16) = { 6 }, // format
-        size        (u16), // length
-        language    (u16), // language
-        first_code  (u16), // firstCode
-        entry_count (u16), // entryCount
-
-        glyph_ids (Vec<GlyphID>) |this, tape| { // glyphIdArray
-            tape.take_given(this.entry_count as usize)
-        },
+        format      (u16         ) = { 6 },       // format
+        size        (u16         ),               // length
+        language    (u16         ),               // language
+        first_code  (u16         ),               // firstCode
+        entry_count (u16         ),               // entryCount
+        glyph_ids   (Vec<GlyphID>) [entry_count], // glyphIdArray
     }
 }
 
 table! {
-    @write
     /// A character-to-glyph encoding in format 12.
     pub Format12 {
-        format      (u16) = { 12 }, // format
-        reserved    (u16) = { 0 }, // reserved
-        size        (u32), // length
-        language    (u32), // language
-        group_count (u32), // numGroups
-
-        groups (Vec<group::Record>) |this, tape| { // groups
-            tape.take_given(this.group_count as usize)
-        },
+        format      (u16               ) = { 12 },      // format
+        reserved    (u16               ) = { 0 },       // reserved
+        size        (u32               ),               // length
+        language    (u32               ),               // language
+        group_count (u32               ),               // numGroups
+        groups      (Vec<group::Record>) [group_count], // groups
     }
 }
 
 table! {
-    @position
+    @read
     /// A character-to-glyph encoding in format 14.
     pub Format14 {
         format         (u16) = { 14 }, // format
         size           (u32), // length
         selector_count (u32), // numVarSelectorRecords
 
-        selectors (Vec<selector::Record>) |this, tape, position| { // varSelector
+        selectors (Vec<selector::Record>) |this, tape, base| { // varSelector
             let mut values = (0..this.selector_count)
                 .map(|_| tape.take())
                 .collect::<Result<Vec<selector::Record>>>()?;
             for value in values.iter_mut() {
                 value.default_sequences =
-                    jump_take_maybe!(@unwrap tape, position, value.default_sequence_offset);
+                    tape.jump_take_maybe(base, value.default_sequence_offset)?;
                 value.non_default_sequences =
-                    jump_take_maybe!(@unwrap tape, position, value.non_default_sequence_offset);
+                    tape.jump_take_maybe(base, value.non_default_sequence_offset)?;
             }
             Ok(values)
         },
