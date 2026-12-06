@@ -1,8 +1,7 @@
-//! Glyph mappings.
-
 use std::collections::{BTreeMap, BTreeSet};
 
-use crate::{GlyphID, Result};
+use crate::Result;
+use crate::glyph::ID;
 
 /// A mapping of glyphs to new identifiers.
 ///
@@ -10,7 +9,7 @@ use crate::{GlyphID, Result};
 /// ones, which keeps the order of glyphs in the tables referring to them, such as coverages and
 /// class definitions.
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
-pub struct Mapping(BTreeMap<GlyphID, GlyphID>);
+pub struct Mapping(BTreeMap<ID, ID>);
 
 /// A type referring to glyphs.
 pub trait Remap {
@@ -22,7 +21,7 @@ pub trait Remap {
 impl Mapping {
     /// Create an instance given pairs of original and new identifiers, which are to increase
     /// together.
-    pub fn new<T: IntoIterator<Item = (GlyphID, GlyphID)>>(pairs: T) -> Result<Self> {
+    pub fn new<T: IntoIterator<Item = (ID, ID)>>(pairs: T) -> Result<Self> {
         let values = pairs.into_iter().collect::<BTreeMap<_, _>>();
         if values
             .values()
@@ -35,13 +34,13 @@ impl Mapping {
     }
 
     /// Create an instance renumbering glyphs consecutively from zero in their order.
-    pub fn consecutive<T: IntoIterator<Item = GlyphID>>(glyph_ids: T) -> Self {
+    pub fn consecutive<T: IntoIterator<Item = ID>>(glyph_ids: T) -> Self {
         let glyph_ids = glyph_ids.into_iter().collect::<BTreeSet<_>>();
-        Self(glyph_ids.into_iter().zip(0..=GlyphID::MAX).collect())
+        Self(glyph_ids.into_iter().zip(0..=ID::MAX).collect())
     }
 
     /// Create an instance keeping glyphs with their identifiers.
-    pub fn identity<T: IntoIterator<Item = GlyphID>>(glyph_ids: T) -> Self {
+    pub fn identity<T: IntoIterator<Item = ID>>(glyph_ids: T) -> Self {
         Self(
             glyph_ids
                 .into_iter()
@@ -52,7 +51,7 @@ impl Mapping {
 
     /// Return the new identifier of a glyph if it is kept.
     #[inline]
-    pub fn get(&self, glyph_id: GlyphID) -> Option<GlyphID> {
+    pub fn get(&self, glyph_id: ID) -> Option<ID> {
         self.0.get(&glyph_id).copied()
     }
 
@@ -69,7 +68,7 @@ impl Mapping {
 
     /// Iterate over the original and new identifiers.
     #[inline]
-    pub fn iter(&self) -> impl Iterator<Item = (GlyphID, GlyphID)> + '_ {
+    pub fn iter(&self) -> impl Iterator<Item = (ID, ID)> + '_ {
         self.0.iter().map(|(one, other)| (*one, *other))
     }
 

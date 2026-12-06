@@ -7,7 +7,7 @@ use std::cmp::Eq;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::hash::Hash;
 
-use crate::mapping::{Mapping, Remap};
+use crate::glyph::{Mapping, Remap};
 use crate::tables::character_mapping::{group, selector, sequence};
 use crate::{GlyphID, Result, u24};
 

@@ -201,7 +201,7 @@ fn records() {
 
 #[test]
 fn remap() {
-    use truetype::mapping::{Mapping, Remap};
+    use truetype::glyph::{Mapping, Remap};
     use truetype::tables::CharacterMapping;
     use truetype::value::Write;
 

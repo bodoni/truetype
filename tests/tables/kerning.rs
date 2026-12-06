@@ -79,7 +79,7 @@ fn read() {
 
 #[test]
 fn remap() {
-    use truetype::mapping::{Mapping, Remap};
+    use truetype::glyph::{Mapping, Remap};
 
     let table = ok!(Kerning::read(&mut setup!(UbuntuCondensed, "kern")));
     let pairs = |table: &Kerning| match &table.records[0] {

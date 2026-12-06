@@ -10,7 +10,7 @@ pub mod sequence;
 use bytewise::offset::Offset32;
 
 use crate::Result;
-use crate::mapping::{Mapping, Remap};
+use crate::glyph::{Mapping, Remap};
 
 table! {
     /// A character-to-glyph mapping.
