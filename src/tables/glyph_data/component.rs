@@ -76,9 +76,7 @@ impl Default for Arguments {
     }
 }
 
-impl crate::walue::Read<'static> for Arguments {
-    type Parameter = Flags;
-
+impl crate::walue::Read<Flags> for Arguments {
     fn read<T: crate::tape::Read>(tape: &mut T, flags: Flags) -> Result<Self> {
         match (flags.are_arguments_words(), flags.are_arguments_xy()) {
             (true, true) => {
@@ -105,9 +103,7 @@ impl crate::walue::Read<'static> for Arguments {
     }
 }
 
-impl crate::walue::Read<'static> for Options {
-    type Parameter = Flags;
-
+impl crate::walue::Read<Flags> for Options {
     fn read<T: crate::tape::Read>(tape: &mut T, flags: Flags) -> Result<Self> {
         if flags.has_scalar_scale() {
             Ok(Self::Scalar(tape.take()?))

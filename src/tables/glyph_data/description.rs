@@ -40,9 +40,7 @@ impl Default for Record {
     }
 }
 
-impl crate::walue::Read<'static> for Record {
-    type Parameter = i16;
-
+impl crate::walue::Read<i16> for Record {
     fn read<T: crate::tape::Read>(tape: &mut T, contour_count: i16) -> Result<Self> {
         if contour_count < -1 {
             raise!("found a malformed glyph");
@@ -74,13 +72,11 @@ impl crate::walue::Read<'static> for Record {
     }
 }
 
-impl crate::walue::Read<'static> for Simple {
-    type Parameter = usize;
-
+impl crate::walue::Read<usize> for Simple {
     fn read<T: crate::tape::Read>(tape: &mut T, contour_count: usize) -> Result<Self> {
         macro_rules! reject(() => (raise!("found a malformed glyph description")));
 
-        let end_points = tape.take_given::<Vec<u16>>(contour_count)?;
+        let end_points = tape.take_given::<Vec<u16>, _>(contour_count)?;
         for i in 1..contour_count {
             if end_points[i - 1] > end_points[i] {
                 reject!();

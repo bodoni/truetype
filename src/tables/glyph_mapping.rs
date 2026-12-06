@@ -59,12 +59,10 @@ impl Table {
     }
 }
 
-impl<'l> crate::walue::Read<'l> for Table {
-    type Parameter = (&'l FontHeader, &'l MaximumProfile);
-
+impl crate::walue::Read<(&FontHeader, &MaximumProfile)> for Table {
     fn read<T: crate::tape::Read>(
         tape: &mut T,
-        (header, profile): Self::Parameter,
+        (header, profile): (&FontHeader, &MaximumProfile),
     ) -> Result<Self> {
         let glyph_count = profile.glyph_count();
         match header.glyph_mapping_format {

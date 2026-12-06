@@ -383,9 +383,7 @@ impl ID {
     }
 }
 
-impl crate::walue::Read<'static> for ID {
-    type Parameter = platform::ID;
-
+impl crate::walue::Read<platform::ID> for ID {
     fn read<T: crate::tape::Read>(tape: &mut T, platform_id: platform::ID) -> Result<Self> {
         match (platform_id, tape.take::<u16>()?) {
             (platform::ID::Unicode, _) => Ok(Self::Unicode),

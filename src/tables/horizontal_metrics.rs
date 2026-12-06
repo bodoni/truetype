@@ -53,12 +53,10 @@ impl Table {
     }
 }
 
-impl<'l> crate::walue::Read<'l> for Table {
-    type Parameter = (&'l HorizontalHeader, &'l MaximumProfile);
-
+impl crate::walue::Read<(&HorizontalHeader, &MaximumProfile)> for Table {
     fn read<T: crate::tape::Read>(
         tape: &mut T,
-        (header, profile): Self::Parameter,
+        (header, profile): (&HorizontalHeader, &MaximumProfile),
     ) -> Result<Self> {
         let metric_count = header.horizontal_metric_count as usize;
         let glyph_count = profile.glyph_count();

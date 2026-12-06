@@ -44,9 +44,7 @@ impl Table {
     }
 }
 
-impl<'l> crate::walue::Read<'l> for Table {
-    type Parameter = &'l GlyphMapping;
-
+impl crate::walue::Read<&GlyphMapping> for Table {
     fn read<T: crate::tape::Read>(tape: &mut T, mapping: &GlyphMapping) -> Result<Self> {
         macro_rules! reject(
             () => (
