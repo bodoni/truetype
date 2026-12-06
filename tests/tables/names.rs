@@ -78,16 +78,29 @@ mod open_sans {
             &mut Default::default(),
         ));
         assert(&other);
+        // Identical strings and strings within others are stored once.
         match (&one, &other) {
             (Names::Format0(one), Names::Format0(other)) => {
-                assert_eq!(one.data.len(), other.data.len() - 48);
+                assert_eq!(one.data.len(), 1200);
+                assert_eq!(other.data.len(), 1071);
             }
             _ => unreachable!(),
         }
 
         let mut cursor = Cursor::new(vec![]);
         ok!(cursor.give(&other));
-        assert_eq!(size, cursor.into_inner().len() - 48);
+        let data = cursor.into_inner();
+        assert_eq!(data.len(), size - 129);
+
+        let mut cursor = Cursor::new(vec![]);
+        ok!(cursor.give(&one));
+        assert_eq!(cursor.into_inner(), data);
+        let other = ok!(Names::read(&mut Cursor::new(&data)));
+        assert(&other);
+        assert_eq!(
+            other.iter().collect::<Vec<_>>(),
+            one.iter().collect::<Vec<_>>(),
+        );
     }
 
     fn assert(table: &Names) {

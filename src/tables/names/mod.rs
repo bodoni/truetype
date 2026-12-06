@@ -13,6 +13,8 @@ pub use language::{ID as LanguageID, Tag as LanguageTag};
 pub use name::ID as NameID;
 pub use platform::ID as PlatformID;
 
+use std::collections::HashMap;
+
 use crate::Result;
 
 /// A naming table.
@@ -25,6 +27,7 @@ pub enum Table {
 }
 
 table! {
+    @read
     /// A naming table in format 0.
     pub struct Format0 {
         format: u16,          // format
@@ -41,6 +44,7 @@ table! {
 }
 
 table! {
+    @read
     /// A naming table in format 1.
     pub struct Format1 {
         format: u16,                       // format
@@ -178,6 +182,7 @@ impl Table {
                 }
             })
             .collect::<Vec<_>>();
+        let (records, language_tags, data) = pack(&records, &language_tags, &data)?;
         let table = if language_tags.is_empty() {
             Self::Format0(Format0 {
                 format: 0,
@@ -233,6 +238,42 @@ impl crate::value::Write for Table {
     }
 }
 
+impl crate::value::Write for Format0 {
+    fn write<T: crate::tape::Write>(&self, tape: &mut T) -> Result<()> {
+        // The count, the offset of the storage, and the offsets of the strings are computed, and
+        // each string is stored once, possibly within a longer one.
+        let (records, _, data) = pack(&self.records, &[], &self.data)?;
+        tape.give(&self.format)?;
+        tape.give(&narrow(records.len())?)?;
+        tape.give(&narrow(6 + 12 * records.len())?)?;
+        for record in records.iter() {
+            tape.give(record)?;
+        }
+        tape.give_bytes(&data)
+    }
+}
+
+impl crate::value::Write for Format1 {
+    fn write<T: crate::tape::Write>(&self, tape: &mut T) -> Result<()> {
+        // The counts, the offset of the storage, and the offsets of the strings are computed, and
+        // each string is stored once, possibly within a longer one.
+        let (records, language_tags, data) = pack(&self.records, &self.language_tags, &self.data)?;
+        tape.give(&self.format)?;
+        tape.give(&narrow(records.len())?)?;
+        tape.give(&narrow(
+            6 + 12 * records.len() + 2 + 4 * language_tags.len(),
+        )?)?;
+        for record in records.iter() {
+            tape.give(record)?;
+        }
+        tape.give(&narrow(language_tags.len())?)?;
+        for language_tag in language_tags.iter() {
+            tape.give(language_tag)?;
+        }
+        tape.give_bytes(&data)
+    }
+}
+
 fn measure(records: &[Record]) -> usize {
     let mut size = 0;
     for record in records {
@@ -242,4 +283,76 @@ fn measure(records: &[Record]) -> usize {
         }
     }
     size as usize
+}
+
+fn narrow(value: usize) -> Result<u16> {
+    match u16::try_from(value) {
+        Ok(value) => Ok(value),
+        _ => raise!("found too large a naming table"),
+    }
+}
+
+// Return the records and the language tags with their strings stored once each, together with the
+// storage. Longer strings are stored first, and a string found within the storage is not stored
+// again. Strings outside the storage are an error unless invalid records are to be ignored, in
+// which case they are replaced with empty ones.
+fn pack(
+    records: &[Record],
+    language_tags: &[language::Tag],
+    data: &[u8],
+) -> Result<(Vec<Record>, Vec<language::Tag>, Vec<u8>)> {
+    let take = |offset: u16, size: u16| -> Result<Option<&[u8]>> {
+        let start = offset as usize;
+        match data.get(start..(start + size as usize)) {
+            Some(value) => Ok(Some(value)),
+            _ if cfg!(feature = "ignore-invalid-name-records") => Ok(None),
+            _ => raise!("found a malformed name record"),
+        }
+    };
+    let values = records
+        .iter()
+        .map(|record| take(record.offset, record.size))
+        .chain(
+            language_tags
+                .iter()
+                .map(|language_tag| take(language_tag.offset, language_tag.size)),
+        )
+        .collect::<Result<Vec<_>>>()?;
+    let mut order = values.iter().flatten().collect::<Vec<_>>();
+    order.sort_by_key(|value| std::cmp::Reverse(value.len()));
+    let mut storage: Vec<u8> = vec![];
+    let mut offsets: HashMap<&[u8], u16> = HashMap::new();
+    for value in order {
+        if offsets.contains_key(value) {
+            continue;
+        }
+        let offset = match storage
+            .windows(value.len())
+            .position(|window| window == *value)
+        {
+            Some(offset) if !value.is_empty() => offset,
+            _ => {
+                storage.extend_from_slice(value);
+                storage.len() - value.len()
+            }
+        };
+        offsets.insert(value, narrow(offset)?);
+    }
+    let mut values = values.into_iter().map(|value| match value {
+        Some(value) => (offsets[value], value.len() as u16),
+        _ => (0, 0),
+    });
+    let records = records
+        .iter()
+        .zip(values.by_ref())
+        .map(|(record, (offset, size))| Record {
+            offset,
+            size,
+            ..*record
+        })
+        .collect();
+    let language_tags = values
+        .map(|(offset, size)| language::Tag { offset, size })
+        .collect();
+    Ok((records, language_tags, storage))
 }
