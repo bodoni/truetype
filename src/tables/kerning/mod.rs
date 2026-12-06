@@ -6,19 +6,13 @@ pub mod pair;
 
 use crate::Result;
 
-/// A kerning table.
-#[derive(Clone, Debug)]
-pub struct Table {
-    pub header: Header,
-    pub records: Vec<Record>,
-}
-
 table! {
-    /// The header of a kerning table.
-    #[derive(Copy)]
-    pub struct Header {
-        version: u16 = 0, // version
-        table_count: u16, // nTables
+    /// A kerning table.
+    pub struct Table {
+        version: u16 = 0,     // version
+        count: u16,           // nTables
+        #[count(count)]
+        records: Vec<Record>, // subtables
     }
 }
 
@@ -113,39 +107,6 @@ impl Flags {
     }
 }
 
-impl crate::value::Read for Table {
-    fn read<T: crate::tape::Read>(tape: &mut T) -> Result<Self> {
-        let header = tape.take::<Header>()?;
-        if header.version != 0 {
-            raise!(
-                "found an unknown version of the kerning table ({})",
-                header.version
-            );
-        }
-        let mut records = Vec::with_capacity(header.table_count as usize);
-        for _ in 0..header.table_count {
-            records.push(tape.take()?);
-        }
-        Ok(Self { header, records })
-    }
-}
-
-impl crate::value::Write for Table {
-    fn write<T: crate::tape::Write>(&self, tape: &mut T) -> Result<()> {
-        // The count of subtables is computed.
-        let count = match u16::try_from(self.records.len()) {
-            Ok(value) => value,
-            _ => raise!("found too many subtables in a kerning table"),
-        };
-        tape.give(&self.header.version)?;
-        tape.give(&count)?;
-        for record in self.records.iter() {
-            tape.give(record)?;
-        }
-        Ok(())
-    }
-}
-
 impl crate::value::Read for Record {
     fn read<T: crate::tape::Read>(tape: &mut T) -> Result<Self> {
         let version = tape.take()?;
@@ -200,3 +161,5 @@ impl crate::value::Write for Record {
         }
     }
 }
+
+graph! { Record }
