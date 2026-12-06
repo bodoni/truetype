@@ -23,20 +23,18 @@ fn write() {
     test::<Cursor<Vec<_>>>(&offsets, None);
 }
 
-fn test<T>(Offsets { header, records }: &Offsets, tape: Option<&mut T>)
+fn test<T>(table: &Offsets, tape: Option<&mut T>)
 where
     T: truetype::tape::Read,
 {
-    assert_eq!(header.table_count, 12);
-    assert_eq!(header.search_range, 8 * 16);
-    assert_eq!(header.entry_selector, 3);
-    assert_eq!(
-        header.range_shift,
-        header.table_count * 16 - header.search_range,
-    );
-    assert_eq!(records.len(), 12);
+    assert_eq!(table.count, 12);
+    assert_eq!(table.search_range, 8 * 16);
+    assert_eq!(table.entry_selector, 3);
+    assert_eq!(table.range_shift, table.count * 16 - table.search_range);
+    assert_eq!(table.records.len(), 12);
     if let Some(tape) = tape {
-        let (_, failures): (Vec<_>, Vec<_>) = records
+        let (_, failures): (Vec<_>, Vec<_>) = table
+            .records
             .iter()
             .map(|record| (record, ok!(record.checksum(tape))))
             .partition(|(record, checksum)| record.checksum == *checksum);

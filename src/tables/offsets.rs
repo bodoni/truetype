@@ -8,30 +8,20 @@ use crate::tag::Tag;
 table! {
     /// An offset table.
     pub struct Table {
-        header: Header,
-
-        records: Vec<Record> |this, tape| {
-            tape.take_given(this.header.table_count as usize)
-        },
-    }
-}
-
-table! {
-    /// The header of an offset table.
-    #[derive(Copy)]
-    pub struct Header {
         version: u32 |_, tape| { // version
             let value = tape.take()?;
-            if !Header::accept(&value) {
+            if !Table::accept(&value) {
                 raise!("found an unknown font format");
             }
             Ok(value.into())
         },
 
-        table_count: u16,    // numTables
-        search_range: u16,   // searchRange
-        entry_selector: u16, // entrySelector
-        range_shift: u16,    // rangeShift
+        count: u16,           // numTables
+        search_range: u16,    // searchRange
+        entry_selector: u16,  // entrySelector
+        range_shift: u16,     // rangeShift
+        #[count(count)]
+        records: Vec<Record>, // tableRecords
     }
 }
 
@@ -48,7 +38,7 @@ table! {
 
 dereference! { Table::records => [Record] }
 
-impl Header {
+impl Table {
     /// Check if a tag is recognized.
     #[inline]
     pub fn accept(tag: &Tag) -> bool {

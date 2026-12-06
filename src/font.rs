@@ -1,7 +1,7 @@
 use std::io::Cursor;
 
 use crate::Result;
-use crate::tables::offsets::{Header, Record};
+use crate::tables::offsets::Record;
 use crate::tables::{FontHeader, Offsets};
 use crate::tag::Tag;
 
@@ -17,30 +17,27 @@ where
     U::IntoIter: ExactSizeIterator,
     V: AsRef<[u8]>,
 {
-    if !Header::accept(&version) {
+    if !Offsets::accept(&version) {
         raise!("found an unknown font format");
     }
     let tables = tables.into_iter();
-    let table_count = match u16::try_from(tables.len()) {
+    let count = match u16::try_from(tables.len()) {
         Ok(value) => value,
         _ => raise!("found too many tables"),
     };
-    let entry_selector = table_count.checked_ilog2().unwrap_or(0) as u16;
+    let entry_selector = count.checked_ilog2().unwrap_or(0) as u16;
     let search_range = (1 << entry_selector) * 16;
     let mut offsets = Offsets {
-        header: Header {
-            version: version.into(),
-            table_count,
-            search_range,
-            entry_selector,
-            range_shift: table_count * 16 - search_range,
-        },
-        records: Vec::with_capacity(table_count as usize),
+        version: version.into(),
+        count,
+        search_range,
+        entry_selector,
+        range_shift: count * 16 - search_range,
+        records: Vec::with_capacity(count as usize),
     };
 
     let start = tape.position()?;
-    tape.give(&offsets.header)?;
-    tape.give_bytes(&vec![0; 16 * table_count as usize])?;
+    tape.give_bytes(&vec![0; 12 + 16 * count as usize])?;
 
     let mut font_header_position = None;
     let mut total: u32 = 0;

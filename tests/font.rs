@@ -27,17 +27,17 @@ fn write(mut file: std::fs::File) {
     let mut cursor = Cursor::new(vec![]);
     ok!(truetype::write(
         &mut cursor,
-        offsets.header.version.into(),
+        offsets.version.into(),
         tables.iter().map(|(tag, data)| (*tag, data)),
     ));
 
     ok!(cursor.jump(0));
     let other: Offsets = ok!(cursor.take());
-    assert_eq!(other.header.version, offsets.header.version);
-    assert_eq!(other.header.table_count, offsets.header.table_count);
-    assert_eq!(other.header.search_range, offsets.header.search_range);
-    assert_eq!(other.header.entry_selector, offsets.header.entry_selector);
-    assert_eq!(other.header.range_shift, offsets.header.range_shift);
+    assert_eq!(other.version, offsets.version);
+    assert_eq!(other.count, offsets.count);
+    assert_eq!(other.search_range, offsets.search_range);
+    assert_eq!(other.entry_selector, offsets.entry_selector);
+    assert_eq!(other.range_shift, offsets.range_shift);
     for (record, other) in offsets.records.iter().zip(other.records.iter()) {
         assert_eq!(record.tag, other.tag);
         assert_eq!(record.size, other.size);

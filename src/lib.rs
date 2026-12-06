@@ -19,5 +19,5 @@ pub type GlyphID = u16;
 /// Check if a tag is recognized.
 #[inline]
 pub fn accept(tag: &Tag) -> bool {
-    tables::offsets::Header::accept(tag)
+    tables::Offsets::accept(tag)
 }
