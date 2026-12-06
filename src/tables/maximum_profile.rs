@@ -17,9 +17,9 @@ table! {
     @read
     /// A maximum profile of version 0.5.
     #[derive(Copy)]
-    pub Version0 {
-        version     (q32), // version
-        glyph_count (u16), // numGlyphs
+    pub struct Version0 {
+        version: q32,     // version
+        glyph_count: u16, // numGlyphs
     }
 }
 
@@ -27,22 +27,22 @@ table! {
     @read
     /// A maximum profile of version 1.
     #[derive(Copy)]
-    pub Version1 {
-        version                     (q32), // version
-        glyph_count                 (u16), // numGlyphs
-        max_points                  (u16), // maxPoints
-        max_contours                (u16), // maxContours
-        max_composite_points        (u16), // maxCompositePoints
-        max_composite_contours      (u16), // maxCompositeContours
-        max_zones                   (u16), // maxZones
-        max_twilight_points         (u16), // maxTwilightPoints
-        max_storage                 (u16), // maxStorage
-        max_function_definitions    (u16), // maxFunctionDefs
-        max_instruction_definitions (u16), // maxInstructionDefs
-        max_stack_elements          (u16), // maxStackElements
-        max_size_of_instructions    (u16), // maxSizeOfInstructions
-        max_component_elements      (u16), // maxComponentElements
-        max_component_depth         (u16), // maxComponentDepth
+    pub struct Version1 {
+        version: q32,                     // version
+        glyph_count: u16,                 // numGlyphs
+        max_points: u16,                  // maxPoints
+        max_contours: u16,                // maxContours
+        max_composite_points: u16,        // maxCompositePoints
+        max_composite_contours: u16,      // maxCompositeContours
+        max_zones: u16,                   // maxZones
+        max_twilight_points: u16,         // maxTwilightPoints
+        max_storage: u16,                 // maxStorage
+        max_function_definitions: u16,    // maxFunctionDefs
+        max_instruction_definitions: u16, // maxInstructionDefs
+        max_stack_elements: u16,          // maxStackElements
+        max_size_of_instructions: u16,    // maxSizeOfInstructions
+        max_component_elements: u16,      // maxComponentElements
+        max_component_depth: u16,         // maxComponentDepth
     }
 }
 

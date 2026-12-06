@@ -26,12 +26,12 @@ pub enum Record {
 
 table! {
     /// A character-to-glyph encoding in format 0.
-    pub Format0 {
-        format   (u16) = { 0 }, // format
-        size     (u16), // length
-        language (u16), // language
+    pub struct Format0 {
+        format: u16 = 0, // format
+        size: u16,       // length
+        language: u16,   // language
 
-        glyph_ids (Vec<u8>) |_, tape| { // glyphIdArray
+        glyph_ids: Vec<u8> |_, tape| { // glyphIdArray
             tape.take_given(256)
         },
     }
@@ -39,34 +39,34 @@ table! {
 
 table! {
     /// A character-to-glyph encoding in format 4.
-    pub Format4 {
-        format           (u16) = { 4 }, // format
-        size             (u16), // length
-        language         (u16), // language
-        segment_count_x2 (u16), // segCountX2
-        search_range     (u16), // searchRange
-        entry_selector   (u16), // entrySelector
-        range_shift      (u16), // rangeShift
+    pub struct Format4 {
+        format: u16 = 4,       // format
+        size: u16,             // length
+        language: u16,         // language
+        segment_count_x2: u16, // segCountX2
+        search_range: u16,     // searchRange
+        entry_selector: u16,   // entrySelector
+        range_shift: u16,      // rangeShift
 
-        end_codes (Vec<u16>) |this, tape| { // endCode
+        end_codes: Vec<u16> |this, tape| { // endCode
             tape.take_given(this.segment_count())
         },
 
-        reserved (u16) = { 0 }, // reservedPad
+        reserved: u16 = 0, // reservedPad
 
-        start_codes (Vec<u16>) |this, tape| { // startCode
+        start_codes: Vec<u16> |this, tape| { // startCode
             tape.take_given(this.segment_count())
         },
 
-        id_deltas (Vec<i16>) |this, tape| { // idDelta
+        id_deltas: Vec<i16> |this, tape| { // idDelta
             tape.take_given(this.segment_count())
         },
 
-        id_range_offsets (Vec<u16>) |this, tape| { // idRangeOffset
+        id_range_offsets: Vec<u16> |this, tape| { // idRangeOffset
             tape.take_given(this.segment_count())
         },
 
-        glyph_ids (Vec<GlyphID>) |this, tape| { // glyphIdArray
+        glyph_ids: Vec<GlyphID> |this, tape| { // glyphIdArray
             tape.take_given(this.glyph_id_count()?)
         },
     }
@@ -74,37 +74,39 @@ table! {
 
 table! {
     /// A character-to-glyph encoding in format 6.
-    pub Format6 {
-        format      (u16         ) = { 6 },       // format
-        size        (u16         ),               // length
-        language    (u16         ),               // language
-        first_code  (u16         ),               // firstCode
-        entry_count (u16         ),               // entryCount
-        glyph_ids   (Vec<GlyphID>) [entry_count], // glyphIdArray
+    pub struct Format6 {
+        format: u16 = 6,         // format
+        size: u16,               // length
+        language: u16,           // language
+        first_code: u16,         // firstCode
+        entry_count: u16,        // entryCount
+        #[count(entry_count)]
+        glyph_ids: Vec<GlyphID>, // glyphIdArray
     }
 }
 
 table! {
     /// A character-to-glyph encoding in format 12.
-    pub Format12 {
-        format      (u16               ) = { 12 },      // format
-        reserved    (u16               ) = { 0 },       // reserved
-        size        (u32               ),               // length
-        language    (u32               ),               // language
-        group_count (u32               ),               // numGroups
-        groups      (Vec<group::Record>) [group_count], // groups
+    pub struct Format12 {
+        format: u16 = 12,           // format
+        reserved: u16 = 0,          // reserved
+        size: u32,                  // length
+        language: u32,              // language
+        group_count: u32,           // numGroups
+        #[count(group_count)]
+        groups: Vec<group::Record>, // groups
     }
 }
 
 table! {
     @read
     /// A character-to-glyph encoding in format 14.
-    pub Format14 {
-        format         (u16) = { 14 }, // format
-        size           (u32), // length
-        selector_count (u32), // numVarSelectorRecords
+    pub struct Format14 {
+        format: u16 = 14,    // format
+        size: u32,           // length
+        selector_count: u32, // numVarSelectorRecords
 
-        selectors (Vec<selector::Record>) |this, tape, base| { // varSelector
+        selectors: Vec<selector::Record> |this, tape, base| { // varSelector
             let mut values = (0..this.selector_count)
                 .map(|_| tape.take())
                 .collect::<Result<Vec<selector::Record>>>()?;

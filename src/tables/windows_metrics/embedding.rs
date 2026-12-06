@@ -3,7 +3,7 @@
 flags! {
     @define
     /// Embedding licensing-rights flags.
-    pub Flags(u16) {
+    pub struct Flags(u16) {
         0b0000_0000_0000_0010 => has_restricted_license,
         0b0000_0000_0000_0100 => allows_preview_and_print,
         0b0000_0000_0000_1000 => allows_editable,
@@ -14,7 +14,7 @@ flags! {
 }
 
 #[cfg(not(feature = "ignore-invalid-embedding-flags"))]
-flags!(@read pub Flags(u16));
+flags!(@read pub struct Flags(u16));
 
 #[cfg(feature = "ignore-invalid-embedding-flags")]
-flags!(@read @lenient pub Flags(u16));
+flags!(@read @lenient pub struct Flags(u16));

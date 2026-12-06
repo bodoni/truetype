@@ -7,10 +7,10 @@ use crate::tag::Tag;
 
 table! {
     /// An offset table.
-    pub Table {
-        header (Header),
+    pub struct Table {
+        header: Header,
 
-        records (Vec<Record>) |this, tape| {
+        records: Vec<Record> |this, tape| {
             tape.take_given(this.header.table_count as usize)
         },
     }
@@ -19,8 +19,8 @@ table! {
 table! {
     /// The header of an offset table.
     #[derive(Copy)]
-    pub Header {
-        version (u32) |_, tape| { // version
+    pub struct Header {
+        version: u32 |_, tape| { // version
             let value = tape.take()?;
             if !Header::accept(&value) {
                 raise!("found an unknown font format");
@@ -28,21 +28,21 @@ table! {
             Ok(value.into())
         },
 
-        table_count    (u16), // numTables
-        search_range   (u16), // searchRange
-        entry_selector (u16), // entrySelector
-        range_shift    (u16), // rangeShift
+        table_count: u16,    // numTables
+        search_range: u16,   // searchRange
+        entry_selector: u16, // entrySelector
+        range_shift: u16,    // rangeShift
     }
 }
 
 table! {
     /// A record of an offset table.
     #[derive(Copy)]
-    pub Record {
-        tag      (Tag), // tag
-        checksum (u32), // checkSum
-        offset   (u32), // offset
-        size     (u32), // length
+    pub struct Record {
+        tag: Tag,      // tag
+        checksum: u32, // checkSum
+        offset: u32,   // offset
+        size: u32,     // length
     }
 }
 

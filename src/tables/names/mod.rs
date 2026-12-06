@@ -26,13 +26,14 @@ pub enum Table {
 
 table! {
     /// A naming table in format 0.
-    pub Format0 {
-        format  (u16        ),         // format
-        count   (u16        ),         // count
-        offset  (u16        ),         // stringOffset
-        records (Vec<Record>) [count], // nameRecord
+    pub struct Format0 {
+        format: u16,          // format
+        count: u16,           // count
+        offset: u16,          // stringOffset
+        #[count(count)]
+        records: Vec<Record>, // nameRecord
 
-        data (Vec<u8>) |this, tape, position| {
+        data: Vec<u8> |this, tape, position| {
             tape.jump(position + this.offset as u64)?;
             tape.take_bytes(measure(&this.records))
         },
@@ -41,15 +42,17 @@ table! {
 
 table! {
     /// A naming table in format 1.
-    pub Format1 {
-        format             (u16               ),                      // format
-        count              (u16               ),                      // count
-        offset             (u16               ),                      // stringOffset
-        records            (Vec<Record>       ) [count],              // nameRecord
-        language_tag_count (u16               ),                      // langTagCount
-        language_tags      (Vec<language::Tag>) [language_tag_count], // langTagRecord
+    pub struct Format1 {
+        format: u16,                       // format
+        count: u16,                        // count
+        offset: u16,                       // stringOffset
+        #[count(count)]
+        records: Vec<Record>,              // nameRecord
+        language_tag_count: u16,           // langTagCount
+        #[count(language_tag_count)]
+        language_tags: Vec<language::Tag>, // langTagRecord
 
-        data (Vec<u8>) |this, tape, position| {
+        data: Vec<u8> |this, tape, position| {
             tape.jump(position + this.offset as u64)?;
             tape.take_bytes(measure(&this.records))
         },
@@ -59,17 +62,17 @@ table! {
 table! {
     /// A record of a naming table.
     #[derive(Copy)]
-    pub Record { // NameRecord
-        platform_id (PlatformID), // platformID
-        encoding_id (EncodingID), // encodingID
+    pub struct Record { // NameRecord
+        platform_id: PlatformID, // platformID
+        encoding_id: EncodingID, // encodingID
 
-        language_id (LanguageID) |this, tape| { // languageID
+        language_id: LanguageID |this, tape| { // languageID
             tape.take_given(this.platform_id)
         },
 
-        name_id     (NameID), // nameID
-        size        (u16   ), // length
-        offset      (u16   ), // offset
+        name_id: NameID, // nameID
+        size: u16,       // length
+        offset: u16,     // offset
     }
 }
 

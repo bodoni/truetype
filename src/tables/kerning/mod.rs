@@ -16,9 +16,9 @@ pub struct Table {
 table! {
     /// The header of a kerning table.
     #[derive(Copy)]
-    pub Header {
-        version     (u16) = { 0 }, // version
-        table_count (u16), // nTables
+    pub struct Header {
+        version: u16 = 0, // version
+        table_count: u16, // nTables
     }
 }
 
@@ -34,33 +34,33 @@ pub enum Record {
 table! {
     @define
     /// A kerning subtable in format 0.
-    pub Format0 { // KernSubtable
-        version        (u16              ), // version
-        size           (u16              ), // length
-        flags          (Flags            ), // coverage
-        pair_count     (u16              ), // nPairs
-        search_range   (u16              ), // searchRange
-        entry_selector (u16              ), // entrySelector
-        range_shift    (u16              ), // rangeShift
-        pairs          (Vec<pair::Record>), // kernPairs
+    pub struct Format0 { // KernSubtable
+        version: u16,             // version
+        size: u16,                // length
+        flags: Flags,             // coverage
+        pair_count: u16,          // nPairs
+        search_range: u16,        // searchRange
+        entry_selector: u16,      // entrySelector
+        range_shift: u16,         // rangeShift
+        pairs: Vec<pair::Record>, // kernPairs
     }
 }
 
 table! {
     @define
     /// A kerning subtable in another format.
-    pub Other { // KernSubtable
-        version (u16  ), // version
-        size    (u16  ), // length
-        flags   (Flags), // coverage
+    pub struct Other { // KernSubtable
+        version: u16, // version
+        size: u16,    // length
+        flags: Flags, // coverage
 
-        data (Vec<u8>),
+        data: Vec<u8>,
     }
 }
 
 flags! {
     /// Kerning-subtable flags.
-    pub Flags(u16) {
+    pub struct Flags(u16) {
         0b0000_0000_0000_0001 => is_horizontal,
         0b0000_0000_0000_0010 => has_minimum,
         0b0000_0000_0000_0100 => is_cross_stream,

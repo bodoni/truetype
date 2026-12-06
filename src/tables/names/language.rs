@@ -19,7 +19,7 @@ pub enum ID {
 // https://github.com/opentypejs/opentype.js/blob/c37fcdfbd89c1bd0aac1cecb2b287dfb7d00cee0/src/tables/name.js#L35-L155
 choices! {
     /// A Macintosh language.
-    pub Macintosh(u16) {
+    pub enum Macintosh(u16) {
         0 => English("en"), // English
         1 => French("fr"), // French
         2 => German("de"), // German
@@ -145,7 +145,7 @@ choices! {
 // https://github.com/opentypejs/opentype.js/blob/c37fcdfbd89c1bd0aac1cecb2b287dfb7d00cee0/src/tables/name.js#L307-L522
 choices! {
     /// A Windows language.
-    pub Windows(u16) {
+    pub enum Windows(u16) {
         0x0436 => AfrikaansSouthAfrica("af"), // Afrikaans, South Africa
         0x041C => AlbanianAlbania("sq"), // Albanian, Albania
         0x0484 => AlsatianFrance("gsw"), // Alsatian, France
@@ -357,9 +357,9 @@ choices! {
 table! {
     /// A language tag.
     #[derive(Copy)]
-    pub Tag { // LangTagRecord
-        size   (u16), // length
-        offset (u16), // offset
+    pub struct Tag { // LangTagRecord
+        size: u16,   // length
+        offset: u16, // offset
     }
 }
 

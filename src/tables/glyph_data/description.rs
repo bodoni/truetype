@@ -15,13 +15,13 @@ pub enum Record {
 table! {
     @define
     /// A simple-glyph description.
-    pub Simple { // Simple Glyph Table
-        end_points       (Vec<u16>         ), // endPtsOfContours
-        instruction_size (u16              ), // instructionLength
-        instructions     (Vec<u8>          ), // instructions
-        flags            (Vec<point::Flags>), // flags
-        x                (Vec<i16>         ), // xCoordinates
-        y                (Vec<i16>         ), // yCoordinates
+    pub struct Simple { // Simple Glyph Table
+        end_points: Vec<u16>,     // endPtsOfContours
+        instruction_size: u16,    // instructionLength
+        instructions: Vec<u8>,    // instructions
+        flags: Vec<point::Flags>, // flags
+        x: Vec<i16>,              // xCoordinates
+        y: Vec<i16>,              // yCoordinates
     }
 }
 

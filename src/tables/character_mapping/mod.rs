@@ -20,19 +20,19 @@ pub struct Table {
 table! {
     /// The header of a character-to-glyph mapping.
     #[derive(Copy)]
-    pub Header {
-        version     (u16) = { 0 }, // version
-        table_count (u16), // numTables
+    pub struct Header {
+        version: u16 = 0, // version
+        table_count: u16, // numTables
     }
 }
 
 table! {
     /// A record of a character-to-glyph mapping.
     #[derive(Copy)]
-    pub Record {
-        platform_id (u16), // platformID
-        encoding_id (u16), // encodingID
-        offset      (u32), // offset
+    pub struct Record {
+        platform_id: u16, // platformID
+        encoding_id: u16, // encodingID
+        offset: u32,      // offset
     }
 }
 

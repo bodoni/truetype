@@ -1,6 +1,6 @@
 choices! {
     /// A name identifier.
-    pub ID(u16) {
+    pub enum ID(u16) {
         0 => CopyrightNotice,
         1 => FontFamilyName,
         2 => FontSubfamilyName,

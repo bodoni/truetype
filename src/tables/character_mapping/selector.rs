@@ -6,13 +6,13 @@ use crate::{Result, u24};
 table! {
     @define
     /// A variation selector.
-    pub Record { // VariationSelector
-        character                   (u24), // varSelector
-        default_sequence_offset     (u32), // defaultUVSOffset
-        non_default_sequence_offset (u32), // nonDefaultUVSOffset
+    pub struct Record { // VariationSelector
+        character: u24,                   // varSelector
+        default_sequence_offset: u32,     // defaultUVSOffset
+        non_default_sequence_offset: u32, // nonDefaultUVSOffset
 
-        default_sequences     (Option<sequence::Default>   ),
-        non_default_sequences (Option<sequence::NonDefault>),
+        default_sequences: Option<sequence::Default>,
+        non_default_sequences: Option<sequence::NonDefault>,
     }
 }
 

@@ -6,15 +6,15 @@ table! {
     @read
     /// A component of a composite glyph.
     #[derive(Copy)]
-    pub Record { // Component Glyph Table
-        flags    (Flags  ), // flags
-        glyph_id (GlyphID), // glyphIndex
+    pub struct Record { // Component Glyph Table
+        flags: Flags,      // flags
+        glyph_id: GlyphID, // glyphIndex
 
-        arguments (Arguments) |this, tape| { // argument1, argument2
+        arguments: Arguments |this, tape| { // argument1, argument2
             tape.take_given(this.flags)
         },
 
-        options (Options) |this, tape| {
+        options: Options |this, tape| {
             tape.take_given(this.flags)
         },
     }
@@ -23,7 +23,7 @@ table! {
 flags! {
     @define
     /// Component flags.
-    pub Flags(u16) { // Component Glyph Flags
+    pub struct Flags(u16) { // Component Glyph Flags
         0b0000_0000_0000_0001 => are_arguments_words,
         0b0000_0000_0000_0010 => are_arguments_xy,
         0b0000_0000_0000_0100 => should_round_xy_to_grid,
@@ -41,10 +41,10 @@ flags! {
 }
 
 #[cfg(not(feature = "ignore-invalid-component-flags"))]
-flags!(@read pub Flags(u16));
+flags!(@read pub struct Flags(u16));
 
 #[cfg(feature = "ignore-invalid-component-flags")]
-flags!(@read @lenient pub Flags(u16));
+flags!(@read @lenient pub struct Flags(u16));
 
 /// Arguments of a component.
 #[derive(Clone, Copy, Debug)]

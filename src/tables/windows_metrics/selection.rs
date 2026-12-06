@@ -2,7 +2,7 @@
 
 flags! {
     /// Font-selection flags.
-    pub Flags(u16) {
+    pub struct Flags(u16) {
         0b0000_0000_0000_0001 => is_italic,
         0b0000_0000_0000_0010 => is_underline,
         0b0000_0000_0000_0100 => is_negative,
