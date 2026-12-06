@@ -31,9 +31,9 @@ table! {
     /// A naming table in format 0.
     pub struct Format0 { // Naming table version 0
         format: u16,          // format
-        count: u16,           // count
+        record_count: u16,    // count
         offset: u16,          // stringOffset
-        #[count(count)]
+        #[count(record_count)]
         records: Vec<Record>, // nameRecord
 
         data: Vec<u8> |this, tape, position| {
@@ -48,9 +48,9 @@ table! {
     /// A naming table in format 1.
     pub struct Format1 { // Naming table version 1
         format: u16,                       // format
-        count: u16,                        // count
+        record_count: u16,                 // count
         offset: u16,                       // stringOffset
-        #[count(count)]
+        #[count(record_count)]
         records: Vec<Record>,              // nameRecord
         language_tag_count: u16,           // langTagCount
         #[count(language_tag_count)]
@@ -186,7 +186,7 @@ impl Table {
         let table = if language_tags.is_empty() {
             Self::Format0(Format0 {
                 format: 0,
-                count: records.len() as _,
+                record_count: records.len() as _,
                 offset: (2 * (3 + records.len() * 6)) as _,
                 records,
                 data,
@@ -194,7 +194,7 @@ impl Table {
         } else {
             Self::Format1(Format1 {
                 format: 1,
-                count: records.len() as _,
+                record_count: records.len() as _,
                 offset: (2 * (3 + records.len() * 6 + 1 + language_tags.len() * 2)) as _,
                 records,
                 language_tag_count: language_tags.len() as _,

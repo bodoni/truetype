@@ -181,7 +181,7 @@ fn header() {
 
     let table = ok!(CharacterMapping::read(&mut setup!(SourceSerif, "cmap")));
     assert!(table.version == 0);
-    assert!(table.count == 3);
+    assert!(table.record_count == 3);
 }
 
 #[test]

@@ -10,8 +10,8 @@ table! {
     /// A kerning table.
     pub struct Table {
         version: u16 = 0,     // version
-        count: u16,           // nTables
-        #[count(count)]
+        record_count: u16,    // nTables
+        #[count(record_count)]
         records: Vec<Record>, // subtables
     }
 }

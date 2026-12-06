@@ -16,11 +16,11 @@ table! {
             Ok(value.into())
         },
 
-        count: u16,           // numTables
+        record_count: u16,    // numTables
         search_range: u16,    // searchRange
         entry_selector: u16,  // entrySelector
         range_shift: u16,     // rangeShift
-        #[count(count)]
+        #[count(record_count)]
         records: Vec<Record>, // tableRecords
     }
 }

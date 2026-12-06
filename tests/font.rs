@@ -34,7 +34,7 @@ fn write(mut file: std::fs::File) {
     ok!(cursor.jump(0));
     let other: Offsets = ok!(cursor.take());
     assert_eq!(other.version, offsets.version);
-    assert_eq!(other.count, offsets.count);
+    assert_eq!(other.record_count, offsets.record_count);
     assert_eq!(other.search_range, offsets.search_range);
     assert_eq!(other.entry_selector, offsets.entry_selector);
     assert_eq!(other.range_shift, offsets.range_shift);
