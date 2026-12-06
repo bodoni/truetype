@@ -29,7 +29,7 @@ table! {
     @read
     /// OS/2 and Windows metrics of version 0.
     #[derive(Copy)]
-    pub struct Version0 {
+    pub struct Version0 { // Version 0
         version: u16,                      // version
         average_character_width: i16,      // xAvgCharWidth
         weight_class: u16,                 // usWeightClass
@@ -67,7 +67,7 @@ table! {
     @read
     /// OS/2 and Windows metrics of version 1.
     #[derive(Copy)]
-    pub struct Version1 {
+    pub struct Version1 { // Version 1
         version: u16,                      // version
         average_character_width: i16,      // xAvgCharWidth
         weight_class: u16,                 // usWeightClass
@@ -107,7 +107,7 @@ table! {
     @read
     /// OS/2 and Windows metrics of version 2.
     #[derive(Copy)]
-    pub struct Version2 {
+    pub struct Version2 { // Version 2
         version: u16,                      // version
         average_character_width: i16,      // xAvgCharWidth
         weight_class: u16,                 // usWeightClass
@@ -158,7 +158,7 @@ table! {
     @read
     /// OS/2 and Windows metrics of version 5.
     #[derive(Copy)]
-    pub struct Version5 {
+    pub struct Version5 { // Version 5
         version: u16,                      // version
         average_character_width: i16,      // xAvgCharWidth
         weight_class: u16,                 // usWeightClass

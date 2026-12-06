@@ -26,7 +26,7 @@ pub enum Record {
 
 table! {
     /// A character-to-glyph encoding in format 0.
-    pub struct Format0 {
+    pub struct Format0 { // Subtable Format 0
         format: u16 = 0, // format
         size: u16,       // length
         language: u16,   // language
@@ -39,7 +39,7 @@ table! {
 
 table! {
     /// A character-to-glyph encoding in format 4.
-    pub struct Format4 {
+    pub struct Format4 { // Subtable Format 4
         format: u16 = 4,       // format
         size: u16,             // length
         language: u16,         // language
@@ -74,7 +74,7 @@ table! {
 
 table! {
     /// A character-to-glyph encoding in format 6.
-    pub struct Format6 {
+    pub struct Format6 { // Subtable Format 6
         format: u16 = 6,         // format
         size: u16,               // length
         language: u16,           // language
@@ -87,7 +87,7 @@ table! {
 
 table! {
     /// A character-to-glyph encoding in format 12.
-    pub struct Format12 {
+    pub struct Format12 { // Subtable Format 12
         format: u16 = 12,           // format
         reserved: u16 = 0,          // reserved
         size: u32,                  // length
@@ -101,7 +101,7 @@ table! {
 table! {
     @read
     /// A character-to-glyph encoding in format 14.
-    pub struct Format14 {
+    pub struct Format14 { // Subtable Format 14
         format: u16 = 14,    // format
         size: u32,           // length
         selector_count: u32, // numVarSelectorRecords

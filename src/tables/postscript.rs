@@ -18,7 +18,7 @@ pub enum Table {
 table! {
     /// A PostScript table of version 1.
     #[derive(Copy)]
-    pub struct Version1 {
+    pub struct Version1 { // Header
         version: q32,             // version
         italic_angle: q32,        // italicAngle
         underline_position: i16,  // underlinePosition
@@ -34,7 +34,7 @@ table! {
 table! {
     @read
     /// A PostScript table of version 2.
-    pub struct Version2 {
+    pub struct Version2 { // Version 2.0
         version: q32,                 // version
         italic_angle: q32,            // italicAngle
         underline_position: i16,      // underlinePosition

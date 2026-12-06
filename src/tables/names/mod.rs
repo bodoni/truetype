@@ -29,7 +29,7 @@ pub enum Table {
 table! {
     @read
     /// A naming table in format 0.
-    pub struct Format0 {
+    pub struct Format0 { // Naming table version 0
         format: u16,          // format
         count: u16,           // count
         offset: u16,          // stringOffset
@@ -46,7 +46,7 @@ table! {
 table! {
     @read
     /// A naming table in format 1.
-    pub struct Format1 {
+    pub struct Format1 { // Naming table version 1
         format: u16,                       // format
         count: u16,                        // count
         offset: u16,                       // stringOffset

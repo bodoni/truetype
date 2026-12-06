@@ -6,21 +6,17 @@ pub mod range;
 table! {
     /// A default variation-sequence table.
     pub struct Default { // DefaultUVS
-        range_count: u32, // numUnicodeValueRanges
-
-        ranges: Vec<range::Record> |this, tape| { // ranges
-            (0..this.range_count).map(|_| tape.take()).collect()
-        },
+        range_count: u32,           // numUnicodeValueRanges
+        #[count(range_count)]
+        ranges: Vec<range::Record>, // ranges
     }
 }
 
 table! {
     /// A non-default variation-sequence table.
     pub struct NonDefault { // NonDefaultUVS
-        mapping_count: u32, // numUVSMappings
-
-        mappings: Vec<mapping::Record> |this, tape| { // uvsMappings
-            (0..this.mapping_count).map(|_| tape.take()).collect()
-        },
+        mapping_count: u32,             // numUVSMappings
+        #[count(mapping_count)]
+        mappings: Vec<mapping::Record>, // uvsMappings
     }
 }

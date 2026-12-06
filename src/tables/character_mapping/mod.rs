@@ -13,7 +13,7 @@ use crate::Result;
 
 table! {
     /// A character-to-glyph mapping.
-    pub struct Table { // cmap header
+    pub struct Table { // Header
         version: u16 = 0,     // version
         count: u16,           // numTables
         #[count(count)]

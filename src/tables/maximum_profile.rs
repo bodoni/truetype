@@ -17,7 +17,7 @@ table! {
     @read
     /// A maximum profile of version 0.5.
     #[derive(Copy)]
-    pub struct Version0 {
+    pub struct Version0 { // Version 0.5
         version: q32,     // version
         glyph_count: u16, // numGlyphs
     }
@@ -27,7 +27,7 @@ table! {
     @read
     /// A maximum profile of version 1.
     #[derive(Copy)]
-    pub struct Version1 {
+    pub struct Version1 { // Version 1.0
         version: q32,                     // version
         glyph_count: u16,                 // numGlyphs
         max_points: u16,                  // maxPoints

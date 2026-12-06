@@ -7,8 +7,8 @@ use crate::tag::Tag;
 
 table! {
     /// An offset table.
-    pub struct Table {
-        version: u32 |_, tape| { // version
+    pub struct Table { // TableDirectory
+        version: u32 |_, tape| { // sfntVersion
             let value = tape.take()?;
             if !Table::accept(&value) {
                 raise!("found an unknown font format");
@@ -28,9 +28,9 @@ table! {
 table! {
     /// A record of an offset table.
     #[derive(Copy)]
-    pub struct Record {
-        tag: Tag,      // tag
-        checksum: u32, // checkSum
+    pub struct Record { // TableRecord
+        tag: Tag,      // tableTag
+        checksum: u32, // checksum
         offset: u32,   // offset
         size: u32,     // length
     }
