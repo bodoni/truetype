@@ -10,6 +10,7 @@ pub mod sequence;
 use bytewise::offset::Offset32;
 
 use crate::Result;
+use crate::mapping::{Mapping, Remap};
 
 table! {
     /// A character-to-glyph mapping.
@@ -49,6 +50,14 @@ impl Table {
             Some((_, encoding)) => Ok(encoding),
             _ => raise!("found no known character-to-glyph encoding"),
         }
+    }
+}
+
+impl Remap for Table {
+    fn remap(&mut self, mapping: &Mapping) -> bool {
+        self.records
+            .retain_mut(|record| record.encoding.remap(mapping));
+        true
     }
 }
 

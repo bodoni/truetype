@@ -3,6 +3,7 @@
 #[macro_use(choices, dereference, flags, graph, raise, table)]
 extern crate bytewise;
 
+pub mod mapping;
 pub mod tables;
 
 mod font;

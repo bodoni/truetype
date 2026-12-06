@@ -78,6 +78,38 @@ fn read() {
 }
 
 #[test]
+fn remap() {
+    use truetype::mapping::{Mapping, Remap};
+
+    let table = ok!(Kerning::read(&mut setup!(UbuntuCondensed, "kern")));
+    let pairs = |table: &Kerning| match &table.records[0] {
+        Record::Format0(record) => record
+            .pairs
+            .iter()
+            .map(|pair| (pair.left, pair.right, pair.value))
+            .collect::<Vec<_>>(),
+        _ => unreachable!(),
+    };
+    // The pairs of the glyphs kept stay with the glyphs renumbered.
+    let mapping = Mapping::consecutive((0..200).step_by(2));
+    let mut other = table.clone();
+    assert!(other.remap(&mapping));
+    let expected = pairs(&table)
+        .into_iter()
+        .filter_map(|(left, right, value)| Some((mapping.get(left)?, mapping.get(right)?, value)))
+        .collect::<Vec<_>>();
+    assert!(!expected.is_empty());
+    assert_eq!(pairs(&other), expected);
+    let data = ok!(other.to_bytes());
+    let another = ok!(Kerning::read(&mut Cursor::new(&data)));
+    assert_eq!(pairs(&another), expected);
+    // The subtable is dropped if no pair remains.
+    let mut other = table.clone();
+    assert!(other.remap(&Mapping::identity([0])));
+    assert!(other.records.is_empty());
+}
+
+#[test]
 fn write() {
     // The tables are written exactly as they are read, including the overflowed length.
     for (fixture, size) in [

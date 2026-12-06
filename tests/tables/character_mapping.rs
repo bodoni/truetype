@@ -200,6 +200,63 @@ fn records() {
 }
 
 #[test]
+fn remap() {
+    use truetype::mapping::{Mapping, Remap};
+    use truetype::tables::CharacterMapping;
+    use truetype::value::Write;
+
+    for fixture in [Fixture::MPlus2P, Fixture::SourceSerif, Fixture::VeraMono] {
+        let table = ok!(CharacterMapping::read(&mut crate::support::setup(
+            fixture,
+            Some("cmap")
+        )));
+        let original = ok!(ok!(table.select()).mapping::<u32>());
+        let glyph_ids = (0x20..0x7F)
+            .filter_map(|code| original.get(&code).copied())
+            .chain([0])
+            .collect::<std::collections::BTreeSet<_>>();
+        for mapping in [
+            Mapping::identity(glyph_ids.iter().copied()),
+            Mapping::consecutive(glyph_ids.iter().copied()),
+        ] {
+            let mut other = table.clone();
+            assert!(other.remap(&mapping));
+            let other: CharacterMapping =
+                ok!(Read::read(&mut std::io::Cursor::new(ok!(other.to_bytes()))));
+            // The characters of the glyphs kept stay, and the others are dropped.
+            let expected = original
+                .iter()
+                .filter_map(|(code, glyph_id)| Some((*code, mapping.get(*glyph_id)?)))
+                .filter(|(_, glyph_id)| *glyph_id != 0)
+                .collect::<std::collections::HashMap<_, _>>();
+            let mut actual = ok!(ok!(other.select()).mapping::<u32>());
+            actual.retain(|_, glyph_id| *glyph_id != 0);
+            assert_eq!(actual, expected);
+            assert_eq!(other.records.len(), table.records.len());
+            // The variation sequences of the glyphs kept stay too.
+            let sequences = |table: &CharacterMapping| {
+                table
+                    .records
+                    .iter()
+                    .find_map(|record| match &*record.encoding {
+                        truetype::tables::character_mapping::encoding::Record::Format14(table) => {
+                            Some(table.mapping::<u32>())
+                        }
+                        _ => None,
+                    })
+            };
+            if let Some(original) = sequences(&table) {
+                let expected = original
+                    .iter()
+                    .filter_map(|(key, glyph_id)| Some((*key, mapping.get(*glyph_id)?)))
+                    .collect::<std::collections::HashMap<_, _>>();
+                assert_eq!(ok!(sequences(&other)), expected);
+            }
+        }
+    }
+}
+
+#[test]
 fn select() {
     use truetype::tables::CharacterMapping;
 
