@@ -8,7 +8,7 @@ fn encoding_format12() {
     use truetype::tables::character_mapping::encoding;
 
     let table = ok!(CharacterMapping::read(&mut setup!(MPlus2P, "cmap")));
-    let tables = &table.encodings;
+    let tables = encodings(&table);
     assert!(tables.len() == 6);
     for index in [1, 5] {
         match &tables[index] {
@@ -43,7 +43,7 @@ fn encoding_format14() {
     use truetype::u24;
 
     let table = ok!(CharacterMapping::read(&mut setup!(MPlus2P, "cmap")));
-    let table = ok!(table.encodings.iter().find_map(|table| match table {
+    let table = ok!(encodings(&table).into_iter().find_map(|table| match table {
         encoding::Record::Format14(table) => Some(table),
         _ => None,
     }));
@@ -78,7 +78,7 @@ fn encoding_format4() {
     use truetype::tables::character_mapping::encoding;
 
     let table = ok!(CharacterMapping::read(&mut setup!(SourceSerif, "cmap")));
-    let tables = &table.encodings;
+    let tables = encodings(&table);
     assert!(tables.len() == 3);
     match &tables[0] {
         encoding::Record::Format4(table) => {
@@ -107,7 +107,7 @@ fn encoding_format6() {
     use truetype::tables::character_mapping::encoding;
 
     let table = ok!(CharacterMapping::read(&mut setup!(SourceSerif, "cmap")));
-    let tables = &table.encodings;
+    let tables = encodings(&table);
     assert!(tables.len() == 3);
     match &tables[1] {
         encoding::Record::Format6(table) => {
@@ -136,8 +136,9 @@ fn encoding_formats() {
             Some("cmap"),
         )));
         let expected_mappings = fixture.mappings();
-        assert!(table.encodings.len() == expected_mappings.len());
-        for (encoding, expected_mapping) in table.encodings.iter().zip(expected_mappings) {
+        let encodings = encodings(&table);
+        assert!(encodings.len() == expected_mappings.len());
+        for (encoding, expected_mapping) in encodings.into_iter().zip(expected_mappings) {
             let mut mapping = match encoding {
                 encoding::Record::Format0(encoding) => encoding.mapping::<u32>(),
                 encoding::Record::Format4(encoding) => encoding.mapping::<u32>(),
@@ -171,7 +172,7 @@ fn encoding_mapping() {
         assert!(mapping == fixture.mappings()[index]);
     }
     let table = ok!(CharacterMapping::read(&mut setup!(MPlus2P, "cmap")));
-    assert!(table.encodings[2].mapping::<u32>().is_err());
+    assert!(encodings(&table)[2].mapping::<u32>().is_err());
 }
 
 #[test]
@@ -179,9 +180,8 @@ fn header() {
     use truetype::tables::CharacterMapping;
 
     let table = ok!(CharacterMapping::read(&mut setup!(SourceSerif, "cmap")));
-    let table = &table.header;
     assert!(table.version == 0);
-    assert!(table.table_count == 3);
+    assert!(table.count == 3);
 }
 
 #[test]
@@ -204,11 +204,20 @@ fn select() {
     use truetype::tables::CharacterMapping;
 
     let table = ok!(CharacterMapping::read(&mut setup!(MPlus2P, "cmap")));
-    assert!(std::ptr::eq(ok!(table.select()), &table.encodings[1]));
+    assert!(std::ptr::eq(
+        ok!(table.select()),
+        &*table.records[1].encoding
+    ));
     let table = ok!(CharacterMapping::read(&mut setup!(SourceSerif, "cmap")));
-    assert!(std::ptr::eq(ok!(table.select()), &table.encodings[0]));
+    assert!(std::ptr::eq(
+        ok!(table.select()),
+        &*table.records[0].encoding
+    ));
     let table = ok!(CharacterMapping::read(&mut setup!(VeraMono, "cmap")));
-    assert!(std::ptr::eq(ok!(table.select()), &table.encodings[1]));
+    assert!(std::ptr::eq(
+        ok!(table.select()),
+        &*table.records[1].encoding
+    ));
 }
 
 #[test]
@@ -219,10 +228,10 @@ fn write() {
 
     for mut tape in [setup!(MPlus2P, "cmap"), setup!(SourceSerif, "cmap")] {
         let table = ok!(CharacterMapping::read(&mut tape));
-        let other: CharacterMapping =
-            ok!(Read::read(&mut std::io::Cursor::new(ok!(table.to_bytes()))));
+        let data = ok!(table.to_bytes());
+        let other: CharacterMapping = ok!(Read::read(&mut std::io::Cursor::new(&data)));
         assert_eq!(other.records.len(), table.records.len());
-        for (one, other) in table.encodings.iter().zip(other.encodings.iter()) {
+        for (one, other) in encodings(&table).into_iter().zip(encodings(&other)) {
             match (one, other) {
                 (encoding::Record::Format14(one), encoding::Record::Format14(other)) => {
                     assert_eq!(one.mapping::<u32>(), other.mapping::<u32>());
@@ -235,10 +244,15 @@ fn write() {
             }
         }
         // Identical encodings are written once.
-        for (i, one) in table.encodings.iter().enumerate() {
-            for (j, another) in table.encodings.iter().enumerate() {
+        let offset = |index: usize| {
+            let start = 4 + 8 * index + 4;
+            u32::from_be_bytes(ok!(data[start..(start + 4)].try_into()))
+        };
+        let encodings = encodings(&table);
+        for (i, one) in encodings.iter().enumerate() {
+            for (j, another) in encodings.iter().enumerate() {
                 if ok!(one.to_bytes()) == ok!(another.to_bytes()) {
-                    assert_eq!(other.records[i].offset, other.records[j].offset);
+                    assert_eq!(offset(i), offset(j));
                 }
             }
         }
@@ -267,4 +281,14 @@ fn write_from_mapping() {
         .filter(|(key, _)| *key < 0xFFFF)
         .collect::<std::collections::HashMap<_, _>>();
     assert_eq!(other.mapping::<u32>(), expected);
+}
+
+fn encodings(
+    table: &truetype::tables::CharacterMapping,
+) -> Vec<&truetype::tables::character_mapping::encoding::Record> {
+    table
+        .records
+        .iter()
+        .map(|record| &*record.encoding)
+        .collect()
 }

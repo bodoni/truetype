@@ -151,6 +151,13 @@ impl Record {
     }
 }
 
+impl Default for Record {
+    #[inline]
+    fn default() -> Self {
+        Self::Format0(Default::default())
+    }
+}
+
 impl crate::value::Read for Record {
     fn read<T: crate::tape::Read>(tape: &mut T) -> Result<Self> {
         Ok(match tape.peek::<u16>()? {
@@ -178,6 +185,8 @@ impl crate::value::Write for Record {
         }
     }
 }
+
+graph! { Record }
 
 impl Format0 {
     /// Return the ranges of character codes.
