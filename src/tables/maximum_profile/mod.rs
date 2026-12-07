@@ -2,7 +2,8 @@
 //!
 //! [1]: https://learn.microsoft.com/en-us/typography/opentype/spec/maxp
 
-use crate::glyph::{Mapping, Remap};
+mod subset;
+
 use crate::{Result, q32};
 
 /// A maximum profile.
@@ -71,23 +72,5 @@ impl crate::value::Write for Table {
             Table::Version0(value) => tape.give(value),
             Table::Version1(value) => tape.give(value),
         }
-    }
-}
-
-impl Remap for Table {
-    fn remap(&mut self, mapping: &Mapping) -> bool {
-        // The number of glyphs is that up to the largest new identifier. The other values of
-        // version 1 are maxima, which stay valid as glyphs are dropped.
-        let count = mapping
-            .iter()
-            .map(|(_, glyph_id)| glyph_id as usize + 1)
-            .max()
-            .unwrap_or(0);
-        let glyph_count = match self {
-            Table::Version0(value) => &mut value.glyph_count,
-            Table::Version1(value) => &mut value.glyph_count,
-        };
-        *glyph_count = count as u16;
-        count > 0
     }
 }
