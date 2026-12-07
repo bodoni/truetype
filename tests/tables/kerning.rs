@@ -21,7 +21,7 @@ fn format0_from_pairs() {
     ));
     assert_eq!(
         ok!(Record::Format0(other).to_bytes()),
-        ok!(table.records[0].to_bytes())
+        ok!(table.records[0].to_bytes()),
     );
 
     // Pruning to pairs of kept glyphs gives a consistent subtable.

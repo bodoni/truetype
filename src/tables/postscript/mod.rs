@@ -6,6 +6,9 @@ mod subset;
 
 use crate::{Result, q32};
 
+// The glyph-name indices referring to custom names rather than to the standard Macintosh ones.
+const CUSTOM: std::ops::RangeInclusive<u16> = 258..=32767;
+
 /// A PostScript table.
 #[derive(Clone, Debug)]
 pub enum Table {
@@ -137,9 +140,6 @@ impl Version2 {
         }
     }
 }
-
-// The glyph-name indices referring to custom names rather than to the standard Macintosh ones.
-const CUSTOM: std::ops::RangeInclusive<u16> = 258..=32767;
 
 fn read_pascal_strings<T: crate::tape::Read>(tape: &mut T, indices: &[u16]) -> Result<Vec<String>> {
     // The names are as many as the largest index referring to them implies, since several glyphs

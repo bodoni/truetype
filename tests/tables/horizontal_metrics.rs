@@ -57,7 +57,7 @@ fn remap() {
             assert!(
                 records.len() == 1
                     || records[records.len() - 2].advance_width
-                        != records[records.len() - 1].advance_width
+                        != records[records.len() - 1].advance_width,
             );
             // The table is read back the same given the number of records and glyphs.
             let mut header = header;
@@ -71,7 +71,7 @@ fn remap() {
             let data = ok!(other.to_bytes());
             assert_eq!(
                 data.len(),
-                4 * records.len() + 2 * other.left_side_bearings.len()
+                4 * records.len() + 2 * other.left_side_bearings.len(),
             );
             let another = ok!(HorizontalMetrics::read(
                 &mut Cursor::new(data),

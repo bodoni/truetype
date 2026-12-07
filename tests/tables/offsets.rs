@@ -32,7 +32,7 @@ where
     assert_eq!(table.entry_selector, 3);
     assert_eq!(
         table.range_shift,
-        table.record_count * 16 - table.search_range
+        table.record_count * 16 - table.search_range,
     );
     assert_eq!(table.records.len(), 12);
     if let Some(tape) = tape {
