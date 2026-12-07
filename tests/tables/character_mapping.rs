@@ -48,7 +48,7 @@ fn encoding_format14() {
         _ => None,
     }));
     assert_eq!(table.selectors.len(), 7);
-    assert_eq!(table.selectors[0].character, u24(0xE0100));
+    assert_eq!(table.selectors[0].character, u24(0xe0100));
     let range_count = table
         .selectors
         .iter()
@@ -66,10 +66,10 @@ fn encoding_format14() {
 
     let mapping = table.mapping::<u32>();
     assert_eq!(mapping.len(), 280);
-    assert_eq!(mapping[&(0x5026, 0xE0101)], 8591);
-    assert_eq!(mapping[&(0x5026, 0xE0103)], 8591);
-    assert_eq!(mapping[&(0x5132, 0xE0101)], 8677);
-    assert!(!mapping.contains_key(&(0x5026, 0xE0100)));
+    assert_eq!(mapping[&(0x5026, 0xe0101)], 8591);
+    assert_eq!(mapping[&(0x5026, 0xe0103)], 8591);
+    assert_eq!(mapping[&(0x5132, 0xe0101)], 8677);
+    assert!(!mapping.contains_key(&(0x5026, 0xe0100)));
 }
 
 #[test]
@@ -211,7 +211,7 @@ fn remap() {
             Some("cmap")
         )));
         let original = ok!(ok!(table.select()).mapping::<u32>());
-        let glyph_ids = (0x20..0x7F)
+        let glyph_ids = (0x20..0x7f)
             .filter_map(|code| original.get(&code).copied())
             .chain([0])
             .collect::<std::collections::BTreeSet<_>>();
@@ -330,12 +330,12 @@ fn write_from_mapping() {
     let other = ok!(encoding::Format4::from_mapping(
         mapping
             .iter()
-            .filter(|(key, _)| **key < 0xFFFF)
+            .filter(|(key, _)| **key < 0xffff)
             .map(|(&key, &value)| (key as u16, value))
     ));
     let expected = mapping
         .into_iter()
-        .filter(|(key, _)| *key < 0xFFFF)
+        .filter(|(key, _)| *key < 0xffff)
         .collect::<std::collections::HashMap<_, _>>();
     assert_eq!(other.mapping::<u32>(), expected);
 }

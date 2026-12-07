@@ -274,14 +274,14 @@ impl Format0 {
 impl Format4 {
     /// Create an instance given a mapping from characters to glyphs.
     ///
-    /// The characters mapped to glyph zero and character 0xFFFF, which is reserved, are skipped.
+    /// The characters mapped to glyph zero and character 0xffff, which is reserved, are skipped.
     /// Each run of consecutive characters becomes a segment, which maps by a delta when the glyphs
     /// are consecutive as well and via the array of glyphs otherwise.
     pub fn from_mapping<T: IntoIterator<Item = (u16, GlyphID)>>(mapping: T) -> Result<Self> {
         let mut runs: Vec<Vec<(u16, GlyphID)>> = vec![];
         for (code, glyph_id) in mapping
             .into_iter()
-            .filter(|(code, glyph_id)| *code != 0xFFFF && *glyph_id != 0)
+            .filter(|(code, glyph_id)| *code != 0xffff && *glyph_id != 0)
             .collect::<BTreeMap<_, _>>()
         {
             match runs.last_mut() {
@@ -316,9 +316,9 @@ impl Format4 {
                     .extend(run.iter().map(|(_, glyph_id)| *glyph_id));
             }
         }
-        // The specification prescribes the last segment to map character 0xFFFF to glyph zero.
-        table.start_codes.push(0xFFFF);
-        table.end_codes.push(0xFFFF);
+        // The specification prescribes the last segment to map character 0xffff to glyph zero.
+        table.start_codes.push(0xffff);
+        table.end_codes.push(0xffff);
         table.id_deltas.push(1);
         table.id_range_offsets.push(0);
         table.size = match u16::try_from(16 + 8 * segment_count + 2 * table.glyph_ids.len()) {
@@ -513,7 +513,7 @@ impl Format14 {
                 .insert(character, glyph_id);
         }
         let character = |value: u32| -> Result<u24> {
-            if value > 0xFFFFFF {
+            if value > 0xffffff {
                 raise!("found too large a character for a character-to-glyph encoding");
             }
             Ok(u24(value))

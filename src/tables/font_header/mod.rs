@@ -22,7 +22,7 @@ table! {
         //
         revision: q32,                     // fontRevision
         checksum_adjustment: u32,          // checkSumAdjustment
-        magic_number: u32 = 0x5F0F3CF5,    // MagicNumber
+        magic_number: u32 = 0x5f0f3cf5,    // MagicNumber
         flags: Flags,                      // flags
         units_per_em: u16,                 // unitsPerEm
         created: i64,                      // created
@@ -50,7 +50,7 @@ flags! {
 
 impl Table {
     /// The magic number for computing the checksum adjustment.
-    pub const CHECKSUM_ADJUSTMENT: u32 = 0xB1B0AFBA;
+    pub const CHECKSUM_ADJUSTMENT: u32 = 0xb1b0afba;
 
     /// Compute the checksum.
     pub fn checksum<T: crate::tape::Read>(tape: &mut T) -> Result<u32> {

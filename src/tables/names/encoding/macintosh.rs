@@ -159,10 +159,10 @@ pub fn decode(data: &[u8], encoding_id: encoding::ID, language_id: language::ID)
     };
     let mut value = String::new();
     for &byte in data {
-        if byte <= 0x7F {
+        if byte <= 0x7f {
             value.push(byte as char);
         } else {
-            value.push(table[(byte & 0x7F) as usize]);
+            value.push(table[(byte & 0x7f) as usize]);
         }
     }
     Some(value)
@@ -193,7 +193,7 @@ pub fn encode(
         }
     };
     for character in value.chars() {
-        if character as u16 <= 0x7F {
+        if character as u16 <= 0x7f {
             data.push(character as u8);
         } else if let Some(value) = mapping.get(&character) {
             data.push(*value | 0x80);

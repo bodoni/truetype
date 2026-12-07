@@ -90,7 +90,7 @@ impl Format0 {
             version: 0,
             size: (14 + 6 * pairs.len()) as u16,
             // The format, which is in the high byte, is zero.
-            flags: Flags(flags.0 & 0x00FF),
+            flags: Flags(flags.0 & 0x00ff),
             pair_count,
             search_range: search_range as u16,
             entry_selector: power.checked_ilog2().unwrap_or(0) as u16,

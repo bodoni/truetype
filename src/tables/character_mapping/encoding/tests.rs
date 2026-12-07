@@ -15,9 +15,9 @@ fn format12_from_mapping() {
         (0x20, 1),
         (0x21, 2),
         (0x22, 4),
-        (0x1F600, 5),
-        (0x1F601, 6),
-        (0x1F602, 0),
+        (0x1f600, 5),
+        (0x1f601, 6),
+        (0x1f602, 0),
     ]);
     let table = ok!(Format12::from_mapping(
         mapping.iter().map(|(&key, &value)| (key, value))
@@ -27,7 +27,7 @@ fn format12_from_mapping() {
     assert_eq!(data.len(), table.size as usize);
     let other = ok!(Cursor::new(data).take::<Format12>());
     let mut expected = mapping;
-    expected.remove(&0x1F602);
+    expected.remove(&0x1f602);
     assert_eq!(other.mapping::<u32>(), expected);
 }
 
@@ -35,14 +35,14 @@ fn format12_from_mapping() {
 fn format14() {
     #[rustfmt::skip]
     let mut tape = Cursor::new(vec![
-        0xFFu8, 0xFF, // padding
-        0x00, 0x0E, 0x00, 0x00, 0x00, 0x36, 0x00, 0x00, 0x00, 0x02, // header
-        0x00, 0xFE, 0x00, 0x00, 0x00, 0x00, 0x20, 0x00, 0x00, 0x00, 0x00, // VariationSelector
-        0x0E, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x28, // VariationSelector
+        0xffu8, 0xff, // padding
+        0x00, 0x0e, 0x00, 0x00, 0x00, 0x36, 0x00, 0x00, 0x00, 0x02, // header
+        0x00, 0xfe, 0x00, 0x00, 0x00, 0x00, 0x20, 0x00, 0x00, 0x00, 0x00, // VariationSelector
+        0x0e, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x28, // VariationSelector
         0x00, 0x00, 0x00, 0x01, // DefaultUVS
         0x00, 0x00, 0x41, 0x02, // UnicodeRange
         0x00, 0x00, 0x00, 0x02, // NonDefaultUVS
-        0x00, 0x4E, 0x00, 0x00, 0x05, // UVSMapping
+        0x00, 0x4e, 0x00, 0x00, 0x05, // UVSMapping
         0x02, 0x00, 0x00, 0x00, 0x06, // UVSMapping
     ]);
     ok!(tape.jump(2));
@@ -51,7 +51,7 @@ fn format14() {
     assert_eq!(table.selectors.len(), 2);
 
     let selector = &table.selectors[0];
-    assert_eq!(selector.character, u24(0xFE00));
+    assert_eq!(selector.character, u24(0xfe00));
     let ranges = &ok!(selector.default_sequences.as_ref()).ranges;
     assert_eq!(ranges.len(), 1);
     assert_eq!(ranges[0].start_character, u24(0x41));
@@ -59,7 +59,7 @@ fn format14() {
     assert!(selector.non_default_sequences.is_none());
 
     let selector = &table.selectors[1];
-    assert_eq!(selector.character, u24(0xE0100));
+    assert_eq!(selector.character, u24(0xe0100));
     assert!(selector.default_sequences.is_none());
     let mappings = &ok!(selector.non_default_sequences.as_ref()).mappings;
     assert_eq!(mappings.len(), 2);
@@ -68,23 +68,23 @@ fn format14() {
 
     let mapping = table.mapping::<u32>();
     assert_eq!(mapping.len(), 2);
-    assert_eq!(mapping[&(0x4E00, 0xE0100)], 5);
-    assert_eq!(mapping[&(0x20000, 0xE0100)], 6);
+    assert_eq!(mapping[&(0x4e00, 0xe0100)], 5);
+    assert_eq!(mapping[&(0x20000, 0xe0100)], 6);
     assert_eq!(
         table.default_sequences::<u32>(),
-        [(0x41, 0xFE00), (0x42, 0xFE00), (0x43, 0xFE00)].into(),
+        [(0x41, 0xfe00), (0x42, 0xfe00), (0x43, 0xfe00)].into(),
     );
 }
 
 #[test]
 fn format14_from_mapping() {
     let default = [
-        (0x41, 0xFE00),
-        (0x42, 0xFE00),
-        (0x44, 0xFE00),
-        (0x4E00, 0xE0100),
+        (0x41, 0xfe00),
+        (0x42, 0xfe00),
+        (0x44, 0xfe00),
+        (0x4e00, 0xe0100),
     ];
-    let non_default = [((0x4E00, 0xE0101), 5), ((0x20000, 0xE0101), 6)];
+    let non_default = [((0x4e00, 0xe0101), 5), ((0x20000, 0xe0101), 6)];
     let table = ok!(Format14::from_mapping(non_default, default));
     assert_eq!(table.selectors.len(), 3);
     let data = ok!(table.to_bytes());
