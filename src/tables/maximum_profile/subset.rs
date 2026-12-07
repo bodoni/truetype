@@ -3,7 +3,7 @@ use crate::tables::maximum_profile::Table;
 
 impl Remap for Table {
     fn remap(&mut self, mapping: &Mapping) -> bool {
-        // The number of glyphs is that up to the largest new identifier. The other values of
+        // The number of glyphs follows from the largest new identifier. The other fields of
         // version 1 are maxima, which stay valid as glyphs are dropped.
         let count = mapping
             .iter()

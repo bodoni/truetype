@@ -6,7 +6,7 @@ table! {
     @read
     /// A component of a composite glyph.
     #[derive(Copy)]
-    pub struct Record { // Component Glyph Table
+    pub struct Record { // Component Glyph record
         flags: Flags,      // flags
         glyph_id: GlyphID, // glyphIndex
 
@@ -23,7 +23,7 @@ table! {
 flags! {
     @define
     /// Component flags.
-    pub struct Flags(u16) { // Component Glyph Flags
+    pub struct Flags(u16) { // Component Glyph flags
         0b0000_0000_0000_0001 => are_arguments_words,
         0b0000_0000_0000_0010 => are_arguments_xy,
         0b0000_0000_0000_0100 => should_round_xy_to_grid,

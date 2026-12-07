@@ -29,7 +29,7 @@ dereference! { Table::0 => [Option<glyph::Record>] }
 impl Table {
     /// Compute the closure of a set of glyphs.
     ///
-    /// The result contains the given glyphs and all the glyphs that they are composed of.
+    /// The result contains the given glyphs and, recursively, their components.
     pub fn closure(&self, glyph_ids: &BTreeSet<GlyphID>) -> BTreeSet<GlyphID> {
         let mut values = glyph_ids.clone();
         let mut glyph_ids = glyph_ids.iter().copied().collect::<Vec<_>>();

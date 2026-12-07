@@ -15,7 +15,7 @@ pub enum Record {
 table! {
     @define
     /// A simple-glyph description.
-    pub struct Simple { // Simple Glyph Table
+    pub struct Simple { // Simple Glyph table
         end_points: Vec<u16>,     // endPtsOfContours
         instruction_size: u16,    // instructionLength
         instructions: Vec<u8>,    // instructions
@@ -29,8 +29,9 @@ table! {
 #[derive(Clone, Debug)]
 pub struct Composite {
     pub components: Vec<component::Record>,
-    pub instruction_size: u16,
-    pub instructions: Vec<u8>,
+
+    pub instruction_size: u16, // numInstr
+    pub instructions: Vec<u8>, // instr
 }
 
 impl Default for Record {

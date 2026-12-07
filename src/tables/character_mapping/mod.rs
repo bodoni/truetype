@@ -33,11 +33,10 @@ table! {
 }
 
 impl Table {
-    /// Select the encoding preferable for mapping characters to glyphs.
+    /// Select the encoding best suited for mapping characters to glyphs.
     ///
-    /// Unicode encodings with the full repertoire are preferred to those limited to the Basic
-    /// Multilingual Plane, which are preferred to Windows Symbol, which is preferred to anything
-    /// else. Ties are broken by the order of appearance.
+    /// The preference is Unicode with the full repertoire, Unicode limited to the Basic
+    /// Multilingual Plane, Windows Symbol, and then anything else. Ties go to the first one.
     pub fn select(&self) -> Result<&encoding::Record> {
         let candidate = self
             .records

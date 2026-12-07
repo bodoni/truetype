@@ -30,9 +30,9 @@ table! {
     @read
     /// A naming table in format 0.
     pub struct Format0 { // Naming table version 0
-        format: u16,          // format
+        format: u16,          // version
         record_count: u16,    // count
-        offset: u16,          // stringOffset
+        offset: u16,          // storageOffset
         #[count(record_count)]
         records: Vec<Record>, // nameRecord
 
@@ -47,9 +47,9 @@ table! {
     @read
     /// A naming table in format 1.
     pub struct Format1 { // Naming table version 1
-        format: u16,                       // format
+        format: u16,                       // version
         record_count: u16,                 // count
-        offset: u16,                       // stringOffset
+        offset: u16,                       // storageOffset
         #[count(record_count)]
         records: Vec<Record>,              // nameRecord
         language_tag_count: u16,           // langTagCount
@@ -76,7 +76,7 @@ table! {
 
         name_id: NameID, // nameID
         size: u16,       // length
-        offset: u16,     // offset
+        offset: u16,     // stringOffset
     }
 }
 
@@ -240,8 +240,7 @@ impl crate::value::Write for Table {
 
 impl crate::value::Write for Format0 {
     fn write<T: crate::tape::Write>(&self, tape: &mut T) -> Result<()> {
-        // The count, the offset of the storage, and the offsets of the strings are computed, and
-        // each string is stored once, possibly within a longer one.
+        // The count and the offsets are computed, and each string is stored once.
         let (records, _, data) = pack(&self.records, &[], &self.data)?;
         tape.give(&self.format)?;
         tape.give(&narrow(records.len())?)?;
@@ -255,8 +254,7 @@ impl crate::value::Write for Format0 {
 
 impl crate::value::Write for Format1 {
     fn write<T: crate::tape::Write>(&self, tape: &mut T) -> Result<()> {
-        // The counts, the offset of the storage, and the offsets of the strings are computed, and
-        // each string is stored once, possibly within a longer one.
+        // The counts and the offsets are computed, and each string is stored once.
         let (records, language_tags, data) = pack(&self.records, &self.language_tags, &self.data)?;
         tape.give(&self.format)?;
         tape.give(&narrow(records.len())?)?;
@@ -292,10 +290,9 @@ fn narrow(value: usize) -> Result<u16> {
     }
 }
 
-// Return the records and the language tags with their strings stored once each, together with the
-// storage. Longer strings are stored first, and a string found within the storage is not stored
-// again. Strings outside the storage are an error unless invalid records are to be ignored, in
-// which case they are replaced with empty ones.
+// Store each string once, possibly within a longer one, and return the updated records, language
+// tags, and storage. Strings outside the storage are an error unless invalid records are ignored,
+// in which case they become empty.
 fn pack(
     records: &[Record],
     language_tags: &[language::Tag],

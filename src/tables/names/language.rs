@@ -359,7 +359,7 @@ table! {
     #[derive(Copy)]
     pub struct Tag { // LangTagRecord
         size: u16,   // length
-        offset: u16, // offset
+        offset: u16, // langTagOffset
     }
 }
 

@@ -10,11 +10,12 @@ use crate::Result;
 
 table! {
     /// A kerning table.
-    pub struct Table {
-        version: u16 = 0,     // version
-        record_count: u16,    // nTables
+    pub struct Table { // KernHeader
+        version: u16 = 0,  // version
+        record_count: u16, // nTables
+
         #[count(record_count)]
-        records: Vec<Record>, // subtables
+        records: Vec<Record>,
     }
 }
 
@@ -30,7 +31,7 @@ pub enum Record {
 table! {
     @define
     /// A kerning subtable in format 0.
-    pub struct Format0 { // KernSubtable
+    pub struct Format0 { // KernSubtableFormat0
         version: u16,             // version
         size: u16,                // length
         flags: Flags,             // coverage
@@ -45,7 +46,7 @@ table! {
 table! {
     @define
     /// A kerning subtable in another format.
-    pub struct Other { // KernSubtable
+    pub struct Other {
         version: u16, // version
         size: u16,    // length
         flags: Flags, // coverage
@@ -65,58 +66,13 @@ flags! {
     }
 }
 
-impl Format0 {
-    /// Create an instance given flags and pairs.
-    ///
-    /// The pairs are sorted by their glyphs, as the specification prescribes, and the counts and
-    /// the search fields are computed. When the subtable is larger than its fields can express,
-    /// the length and the search range are truncated and the range shift is capped, as other tools
-    /// do, since readers rely on the number of pairs instead.
-    pub fn from_pairs<T: IntoIterator<Item = pair::Record>>(
-        flags: Flags,
-        pairs: T,
-    ) -> Result<Self> {
-        let mut pairs = pairs.into_iter().collect::<Vec<_>>();
-        pairs.sort_by_key(|pair| (pair.left, pair.right));
-        let pair_count = match u16::try_from(pairs.len()) {
-            Ok(value) => value,
-            _ => raise!("found too many pairs for a kerning subtable"),
-        };
-        let power = match pair_count {
-            0 => 0,
-            _ => 1usize << pair_count.ilog2(),
-        };
-        let search_range = 6 * power;
-        Ok(Self {
-            version: 0,
-            size: (14 + 6 * pairs.len()) as u16,
-            // The format, which is in the high byte, is zero.
-            flags: Flags(flags.0 & 0x00ff),
-            pair_count,
-            search_range: search_range as u16,
-            entry_selector: power.checked_ilog2().unwrap_or(0) as u16,
-            range_shift: (6 * pairs.len() - search_range).min(u16::MAX as usize) as u16,
-            pairs,
-        })
-    }
-}
-
-impl Flags {
-    /// Return the format of the subtable.
-    #[inline]
-    pub fn format(&self) -> u8 {
-        (self.0 >> 8) as u8
-    }
-}
-
 impl crate::value::Read for Record {
     fn read<T: crate::tape::Read>(tape: &mut T) -> Result<Self> {
         let version = tape.take()?;
         let size = tape.take::<u16>()?;
         let flags = tape.take::<Flags>()?;
         if flags.format() == 0 {
-            // The length is ignored, since it overflows in fonts with many pairs, and the number
-            // of pairs is relied on instead, as other tools do.
+            // The length overflows with many pairs, and the number of pairs is used instead.
             let pair_count = tape.take::<u16>()?;
             return Ok(Self::Format0(Format0 {
                 version,
@@ -165,3 +121,46 @@ impl crate::value::Write for Record {
 }
 
 graph! { Record }
+
+impl Format0 {
+    /// Create an instance given flags and pairs.
+    ///
+    /// The pairs are sorted by their glyphs, and the other fields are computed. With too many
+    /// pairs, the length and the search range are truncated and the range shift is capped, since
+    /// readers rely on the number of pairs.
+    pub fn from_pairs<T: IntoIterator<Item = pair::Record>>(
+        flags: Flags,
+        pairs: T,
+    ) -> Result<Self> {
+        let mut pairs = pairs.into_iter().collect::<Vec<_>>();
+        pairs.sort_by_key(|pair| (pair.left, pair.right));
+        let pair_count = match u16::try_from(pairs.len()) {
+            Ok(value) => value,
+            _ => raise!("found too many pairs for a kerning subtable"),
+        };
+        let power = match pair_count {
+            0 => 0,
+            _ => 1usize << pair_count.ilog2(),
+        };
+        let search_range = 6 * power;
+        Ok(Self {
+            version: 0,
+            size: (14 + 6 * pairs.len()) as u16,
+            // The format, which is in the high byte, is zero.
+            flags: Flags(flags.0 & 0x00ff),
+            pair_count,
+            search_range: search_range as u16,
+            entry_selector: power.checked_ilog2().unwrap_or(0) as u16,
+            range_shift: (6 * pairs.len() - search_range).min(u16::MAX as usize) as u16,
+            pairs,
+        })
+    }
+}
+
+impl Flags {
+    /// Return the format of the subtable.
+    #[inline]
+    pub fn format(&self) -> u8 {
+        (self.0 >> 8) as u8
+    }
+}

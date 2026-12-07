@@ -6,7 +6,7 @@ mod subset;
 
 use crate::{Result, q32};
 
-// The glyph-name indices referring to custom names rather than to the standard Macintosh ones.
+// The glyph-name indices referring to custom names rather than to standard Macintosh ones.
 const CUSTOM: std::ops::RangeInclusive<u16> = 258..=32767;
 
 /// A PostScript table.
@@ -49,11 +49,11 @@ table! {
         max_memory_type42: u32,       // maxMemType42
         min_memory_type1: u32,        // minMemType1
         max_memory_type1: u32,        // maxMemType1
-        glyph_count: u16,             // numberOfGlyphs
+        glyph_count: u16,             // numGlyphs
         #[count(glyph_count)]
         glyph_name_indices: Vec<u16>, // glyphNameIndex
 
-        glyph_names: Vec<String> |this, tape| { // names
+        glyph_names: Vec<String> |this, tape| { // stringData
             read_pascal_strings(tape, &this.glyph_name_indices)
         },
     }
@@ -94,6 +94,22 @@ impl crate::value::Write for Table {
     }
 }
 
+impl Version2 {
+    fn to_header(&self) -> Version1 {
+        Version1 {
+            version: self.version,
+            italic_angle: self.italic_angle,
+            underline_position: self.underline_position,
+            underline_thickness: self.underline_thickness,
+            is_fixed_pitch: self.is_fixed_pitch,
+            min_memory_type42: self.min_memory_type42,
+            max_memory_type42: self.max_memory_type42,
+            min_memory_type1: self.min_memory_type1,
+            max_memory_type1: self.max_memory_type1,
+        }
+    }
+}
+
 impl crate::value::Write for Version2 {
     fn write<T: crate::tape::Write>(&self, tape: &mut T) -> Result<()> {
         // The number of glyphs is computed, and the names are written as Pascal strings.
@@ -124,26 +140,8 @@ impl crate::value::Write for Version2 {
     }
 }
 
-impl Version2 {
-    // Return the header.
-    fn to_header(&self) -> Version1 {
-        Version1 {
-            version: self.version,
-            italic_angle: self.italic_angle,
-            underline_position: self.underline_position,
-            underline_thickness: self.underline_thickness,
-            is_fixed_pitch: self.is_fixed_pitch,
-            min_memory_type42: self.min_memory_type42,
-            max_memory_type42: self.max_memory_type42,
-            min_memory_type1: self.min_memory_type1,
-            max_memory_type1: self.max_memory_type1,
-        }
-    }
-}
-
 fn read_pascal_strings<T: crate::tape::Read>(tape: &mut T, indices: &[u16]) -> Result<Vec<String>> {
-    // The names are as many as the largest index referring to them implies, since several glyphs
-    // can refer to the same name.
+    // The number of names follows from the largest index, as glyphs can share names.
     let count = indices
         .iter()
         .filter(|index| CUSTOM.contains(index))

@@ -19,10 +19,10 @@ table! {
             }
             Ok(value)
         },
-        //
+
         revision: q32,                     // fontRevision
-        checksum_adjustment: u32,          // checkSumAdjustment
-        magic_number: u32 = 0x5f0f3cf5,    // MagicNumber
+        checksum_adjustment: u32,          // checksumAdjustment
+        magic_number: u32 = 0x5f0f3cf5,    // magicNumber
         flags: Flags,                      // flags
         units_per_em: u16,                 // unitsPerEm
         created: i64,                      // created

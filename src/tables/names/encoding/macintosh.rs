@@ -7,11 +7,6 @@ use crate::Result;
 use crate::tables::names::encoding;
 use crate::tables::names::language::{self, Macintosh};
 
-#[derive(Default)]
-pub struct Context {
-    mapping: HashMap<(u16, u16), HashMap<char, u8>>,
-}
-
 #[rustfmt::skip]
 const MACINTOSH: [char; 128] = [
     'Ä', 'Å', 'Ç', 'É', 'Ñ', 'Ö', 'Ü', 'á', 'à', 'â', 'ä', 'ã', 'å',
@@ -65,7 +60,7 @@ const X_MAC_CYRILLIC: [char; 128] = [
     'ќ', 'ѕ', '–', '—', '“', '”', '‘', '’', '÷', '„', 'Ў', 'ў', 'Џ',
     'џ', '№', 'Ё', 'ё', 'я', 'а', 'б', 'в', 'г', 'д', 'е', 'ж', 'з',
     'и', 'й', 'к', 'л', 'м', 'н', 'о', 'п', 'р', 'с', 'т', 'у', 'ф',
-    'х', 'ц', 'ч', 'ш', 'щ', 'ъ', 'ы', 'ь', 'э', 'ю', '\u{FFFD}',
+    'х', 'ц', 'ч', 'ш', 'щ', 'ъ', 'ы', 'ь', 'э', 'ю', '\u{fffd}',
 ];
 
 #[rustfmt::skip]
@@ -93,7 +88,7 @@ const X_MAC_GREEK: [char; 128] = [
     'Έ', 'œ', '–', '―', '“', '”', '‘', '’', '÷', 'Ή', 'Ί', 'Ό', 'Ύ',
     'έ', 'ή', 'ί', 'ό', 'Ώ', 'ύ', 'α', 'β', 'ψ', 'δ', 'ε', 'φ', 'γ',
     'η', 'ι', 'ξ', 'κ', 'λ', 'μ', 'ν', 'ο', 'π', 'ώ', 'ρ', 'σ', 'τ',
-    'θ', 'ω', 'ς', 'χ', 'υ', 'ζ', 'ϊ', 'ϋ', 'ΐ', 'ΰ', '\u{00AD}',
+    'θ', 'ω', 'ς', 'χ', 'υ', 'ζ', 'ϊ', 'ϋ', 'ΐ', 'ΰ', '\u{00ad}',
 ];
 
 #[rustfmt::skip]
@@ -151,6 +146,11 @@ const X_MAC_TURKISH: [char; 128] = [
     'Ë', 'È', 'Í', 'Î', 'Ï', 'Ì', 'Ó', 'Ô', '', 'Ò', 'Ú', 'Û', 'Ù',
     '', 'ˆ', '˜', '¯', '˘', '˙', '˚', '¸', '˝', '˛', 'ˇ',
 ];
+
+#[derive(Default)]
+pub struct Context {
+    mapping: HashMap<(u16, u16), HashMap<char, u8>>,
+}
 
 pub fn decode(data: &[u8], encoding_id: encoding::ID, language_id: language::ID) -> Option<String> {
     let table = match identify(encoding_id, language_id) {

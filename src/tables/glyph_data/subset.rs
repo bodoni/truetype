@@ -4,9 +4,9 @@ use crate::tables::glyph_data::component;
 
 /// Remap the raw data of individual glyphs.
 ///
-/// Each glyph kept is placed at its new identifier, with the identifiers of the components of
-/// composite glyphs rewritten, and the identifiers that no glyph is mapped to are left empty. The
-/// components of the glyphs kept are to be kept too, as they are with the closure.
+/// Glyphs move to their new identifiers, with the components of composite glyphs updated, and
+/// unused identifiers are left empty. The mapping is to keep the components of the glyphs kept,
+/// as the closure does.
 pub fn remap<T: AsRef<[u8]>>(glyphs: &[T], mapping: &Mapping) -> Result<Vec<Vec<u8>>> {
     let count = mapping
         .iter()
@@ -26,7 +26,7 @@ pub fn remap<T: AsRef<[u8]>>(glyphs: &[T], mapping: &Mapping) -> Result<Vec<Vec<
     Ok(values)
 }
 
-// Rewrite the identifiers of the components of a glyph if it is a composite one.
+// Rewrite the component identifiers of a composite glyph.
 fn rewrite(glyph: &mut [u8], mapping: &Mapping) -> Result<()> {
     use component::Flags;
 

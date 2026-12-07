@@ -5,22 +5,19 @@ use crate::glyph::ID;
 
 /// A mapping of glyphs to new identifiers.
 ///
-/// Glyphs absent from the mapping are dropped. The new identifiers increase with the original
-/// ones, which keeps the order of glyphs in the tables referring to them, such as coverages and
-/// class definitions.
+/// Glyphs absent from the mapping are dropped. The new identifiers increase with the original ones,
+/// so tables sorted by glyph, such as coverages, stay sorted.
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub struct Mapping(BTreeMap<ID, ID>);
 
 /// A type referring to glyphs.
 pub trait Remap {
-    /// Remap the glyphs, dropping what refers to dropped glyphs, and return whether anything
-    /// remains.
+    /// Remap the glyphs, drop what refers to dropped ones, and return whether anything remains.
     fn remap(&mut self, mapping: &Mapping) -> bool;
 }
 
 impl Mapping {
-    /// Create an instance given pairs of original and new identifiers, which are to increase
-    /// together.
+    /// Create an instance given pairs of original and new identifiers increasing together.
     pub fn new<T: IntoIterator<Item = (ID, ID)>>(pairs: T) -> Result<Self> {
         let values = pairs.into_iter().collect::<BTreeMap<_, _>>();
         if values

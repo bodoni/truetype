@@ -1,11 +1,10 @@
 use crate::tables::windows_metrics::{Table, unicode};
 
 impl Table {
-    /// Prune the ranges of characters to the given characters.
+    /// Prune the character ranges to the given characters.
     ///
-    /// The first and the last character indices are set to the smallest and the largest of the
-    /// characters, capped at the end of the Basic Multilingual Plane, and the bits of the Unicode
-    /// ranges none of the characters belongs to are cleared, without setting others.
+    /// The first and last character indices are set to the smallest and largest characters, capped
+    /// at 0xffff, and the bits of the Unicode ranges without any of the characters are cleared.
     pub fn prune<T: IntoIterator<Item = u32>>(&mut self, characters: T) {
         let mut first = u32::MAX;
         let mut last = 0;

@@ -11,16 +11,16 @@ use crate::{GlyphID, Result};
 table! {
     @define
     /// Horizontal metrics.
-    pub struct Table {
+    pub struct Table { // Horizontal Metrics Table
         records: Vec<Record>,         // hMetrics
-        left_side_bearings: Vec<i16>, // leftSideBearing
+        left_side_bearings: Vec<i16>, // leftSideBearings
     }
 }
 
 table! {
     /// A record of horizontal metrics.
     #[derive(Copy)]
-    pub struct Record { // longHorMetric
+    pub struct Record { // LongHorMetric
         advance_width: u16,     // advanceWidth
         left_side_bearing: i16, // lsb
     }

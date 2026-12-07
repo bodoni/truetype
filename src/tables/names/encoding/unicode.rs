@@ -55,14 +55,14 @@ mod tests {
     fn decode_utf16() {
         assert_eq!(
             ok!(super::decode_utf16(&[0xd8, 0x52, 0xdf, 0x62])),
-            "\u{24B62}",
+            "\u{24b62}",
         );
     }
 
     #[test]
     fn encode_utf16() {
         let mut data = vec![];
-        super::encode_utf16("\u{24B62}", &mut data);
+        super::encode_utf16("\u{24b62}", &mut data);
         assert_eq!(data, &[0xd8, 0x52, 0xdf, 0x62]);
     }
 }

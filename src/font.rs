@@ -7,9 +7,8 @@ use crate::tag::Tag;
 
 /// Write a font given its tables.
 ///
-/// The tables are written in the given order, whereas the records in the offset table are sorted
-/// by tag, as required by the format. The checksum of each table is computed, and the checksum
-/// adjustment in the font header is set accordingly.
+/// The tables are written in the given order, and the table records are sorted by tag. The
+/// checksums and the checksum adjustment of the font header are computed.
 pub fn write<T, U, V>(tape: &mut T, version: Tag, tables: U) -> Result<()>
 where
     T: crate::tape::Read + crate::tape::Write,

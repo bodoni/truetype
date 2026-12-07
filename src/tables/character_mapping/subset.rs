@@ -13,9 +13,9 @@ impl Remap for Table {
 
 impl Remap for encoding::Record {
     fn remap(&mut self, mapping: &Mapping) -> bool {
-        // The characters of dropped glyphs are dropped. Formats 4, 12, and 14 are rebuilt, and
-        // formats 0 and 6 are adjusted in place, with the characters dropped mapped to glyph
-        // zero and those of glyphs whose new identifiers do not fit into format 0 too.
+        // Formats 4, 12, and 14 are rebuilt without the characters of dropped glyphs. Formats 0
+        // and 6 are adjusted in place, mapping such characters to glyph zero, as well as those
+        // whose new glyphs do not fit into format 0.
         let glyph_id = |value: GlyphID| mapping.get(value).unwrap_or(0);
         let result = match self {
             Self::Format0(table) => {
@@ -61,8 +61,7 @@ impl Remap for encoding::Record {
             }
             Self::Unknown(_) => return true,
         };
-        // An encoding that cannot be rebuilt, which cannot happen when glyphs are only dropped
-        // and renumbered, is dropped.
+        // An encoding that cannot be rebuilt is dropped.
         match result {
             Ok(value) => {
                 *self = value;

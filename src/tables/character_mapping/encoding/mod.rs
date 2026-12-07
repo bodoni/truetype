@@ -211,9 +211,9 @@ impl Format0 {
 impl Format4 {
     /// Create an instance given a mapping from characters to glyphs.
     ///
-    /// The characters mapped to glyph zero and character 0xffff, which is reserved, are skipped.
-    /// Each run of consecutive characters becomes a segment, which maps by a delta when the glyphs
-    /// are consecutive as well and via the array of glyphs otherwise.
+    /// Characters mapped to glyph zero and the reserved character 0xffff are skipped. Each run of
+    /// consecutive characters becomes a segment, which maps by a delta if the glyphs are
+    /// consecutive too and via the glyph array otherwise.
     pub fn from_mapping<T: IntoIterator<Item = (u16, GlyphID)>>(mapping: T) -> Result<Self> {
         let mut runs: Vec<Vec<(u16, GlyphID)>> = vec![];
         for (code, glyph_id) in mapping
@@ -367,8 +367,8 @@ impl Format6 {
 impl Format12 {
     /// Create an instance given a mapping from characters to glyphs.
     ///
-    /// The characters mapped to glyph zero are skipped. Each run of consecutive characters mapped
-    /// to consecutive glyphs becomes a group.
+    /// Characters mapped to glyph zero are skipped. Each run of consecutive characters mapped to
+    /// consecutive glyphs becomes a group.
     pub fn from_mapping<T: IntoIterator<Item = (u32, GlyphID)>>(mapping: T) -> Result<Self> {
         let mut groups: Vec<group::Record> = vec![];
         for (code, glyph_id) in mapping
@@ -427,10 +427,10 @@ impl Format12 {
 }
 
 impl Format14 {
-    /// Create an instance given a mapping from variation sequences to glyphs and the variation
-    /// sequences making use of the glyphs given by the other encodings.
+    /// Create an instance given a mapping from variation sequences to glyphs and the default
+    /// variation sequences.
     ///
-    /// The variation sequences are pairs of a character and a variation selector, as in
+    /// Variation sequences are pairs of a character and a variation selector, as in
     /// [`Self::mapping`] and [`Self::default_sequences`].
     pub fn from_mapping<T, U>(mapping: T, default_sequences: U) -> Result<Self>
     where
@@ -509,9 +509,9 @@ impl Format14 {
         })
     }
 
-    /// Return the variation sequences making use of the glyphs given by the other encodings.
+    /// Return the default variation sequences, which use the glyphs of the other encodings.
     ///
-    /// The variation sequences are pairs of a character and a variation selector.
+    /// Variation sequences are pairs of a character and a variation selector.
     pub fn default_sequences<T: From<u32> + Eq + Hash>(&self) -> HashSet<(T, T)> {
         let mut result = HashSet::new();
         for selector in self.selectors.iter() {
@@ -531,9 +531,8 @@ impl Format14 {
 
     /// Return the mapping from variation sequences to glyphs.
     ///
-    /// The keys are pairs of a character and a variation selector. Only those variation sequences
-    /// that have glyphs of their own are present. The other ones make use of the glyphs given by
-    /// the other encodings.
+    /// The keys are pairs of a character and a variation selector. Default variation sequences are
+    /// absent.
     pub fn mapping<T: From<u32> + Eq + Hash>(&self) -> HashMap<(T, T), GlyphID> {
         let mut result = HashMap::new();
         for selector in self.selectors.iter() {

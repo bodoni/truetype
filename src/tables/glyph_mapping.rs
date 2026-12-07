@@ -9,7 +9,7 @@ use crate::tables::MaximumProfile;
 /// A glyph-to-location mapping.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum Table {
-    /// Offsets devided by two.
+    /// Offsets divided by two.
     HalfOffsets(Vec<u16>),
     /// Offsets.
     Offsets(Vec<u32>),

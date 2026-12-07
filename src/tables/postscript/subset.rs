@@ -4,10 +4,9 @@ use crate::tables::postscript::{CUSTOM, Table, Version2};
 
 impl Remap for Table {
     fn remap(&mut self, mapping: &Mapping) -> bool {
-        // Each glyph kept takes its name to its new identifier, and the identifiers that no glyph
-        // is mapped to are named .notdef. The custom names that no glyph kept refers to are
-        // dropped. Version 1, whose names follow from the identifiers, becomes version 2 unless
-        // the identifiers are kept.
+        // Glyphs keep their names under their new identifiers, and unused identifiers are named
+        // .notdef. Unused custom names are dropped. Version 1 becomes version 2 unless the
+        // identifiers are kept, as its names follow from them.
         let (header, indices, names) = match self {
             Self::Version1(_) if mapping.is_identity() => return true,
             Self::Version1(table) => (*table, None, vec![]),

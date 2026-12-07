@@ -1,6 +1,5 @@
-use std::io::Cursor;
-
 use std::collections::HashMap;
+use std::io::Cursor;
 
 use super::{Format4, Format12, Format14};
 use crate::tape::Read;

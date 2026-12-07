@@ -1,6 +1,5 @@
-// The Unicode ranges of the bits of the fields ulUnicodeRange1–4 given by their first and last
-// characters, in the order of the first characters. The range of Non-Plane 0, which spans all the
-// characters beyond the Basic Multilingual Plane and overlaps the others, is given separately.
+// The first character, the last character, and the bit in ulUnicodeRange1–4 of each Unicode range,
+// sorted by the first character. Non-Plane 0 overlaps the others and is given separately.
 pub const RANGES: [(u32, u32, u8); 168] = [
     (0x0000, 0x007f, 0),      // Basic Latin
     (0x0080, 0x00ff, 1),      // Latin-1 Supplement
@@ -172,7 +171,7 @@ pub const RANGES: [(u32, u32, u8); 168] = [
     (0x100000, 0x10fffd, 90), // Private Use (plane 16)
 ];
 
-// The bit of the characters beyond the Basic Multilingual Plane.
+// The bit of Non-Plane 0, which covers the characters beyond the Basic Multilingual Plane.
 pub const NON_PLANE_0: u8 = 57;
 
 // The first bit that is reserved.

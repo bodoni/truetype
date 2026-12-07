@@ -2,7 +2,7 @@
 
 flags! {
     /// Point flags.
-    pub struct Flags(u8) { // Simple Glyph Flags
+    pub struct Flags(u8) { // Simple Glyph flags
         0b0000_0001 => is_on_curve,
         0b0000_0010 => is_x_short,
         0b0000_0100 => is_y_short,
