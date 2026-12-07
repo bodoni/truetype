@@ -2,6 +2,7 @@
 //!
 //! [1]: https://learn.microsoft.com/en-us/typography/opentype/spec/maxp
 
+use crate::glyph::{Mapping, Remap};
 use crate::{Result, q32};
 
 /// A maximum profile.
@@ -14,7 +15,6 @@ pub enum Table {
 }
 
 table! {
-    @read
     /// A maximum profile of version 0.5.
     #[derive(Copy)]
     pub struct Version0 { // Version 0.5
@@ -24,7 +24,6 @@ table! {
 }
 
 table! {
-    @read
     /// A maximum profile of version 1.
     #[derive(Copy)]
     pub struct Version1 { // Version 1.0
@@ -63,5 +62,32 @@ impl crate::value::Read for Table {
             q32(0x00010000) => Table::Version1(tape.take()?),
             _ => raise!("found an unknown version of the maximum profile"),
         })
+    }
+}
+
+impl crate::value::Write for Table {
+    fn write<T: crate::tape::Write>(&self, tape: &mut T) -> Result<()> {
+        match self {
+            Table::Version0(value) => tape.give(value),
+            Table::Version1(value) => tape.give(value),
+        }
+    }
+}
+
+impl Remap for Table {
+    fn remap(&mut self, mapping: &Mapping) -> bool {
+        // The number of glyphs is that up to the largest new identifier. The other values of
+        // version 1 are maxima, which stay valid as glyphs are dropped.
+        let count = mapping
+            .iter()
+            .map(|(_, glyph_id)| glyph_id as usize + 1)
+            .max()
+            .unwrap_or(0);
+        let glyph_count = match self {
+            Table::Version0(value) => &mut value.glyph_count,
+            Table::Version1(value) => &mut value.glyph_count,
+        };
+        *glyph_count = count as u16;
+        count > 0
     }
 }
