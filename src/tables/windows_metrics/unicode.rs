@@ -1,6 +1,7 @@
-// The Unicode ranges of the bits of the OS/2 and Windows metrics given by their first and last
-// characters, in the order of the first characters.
-pub const RANGES: [(u32, u32, u8); 169] = [
+// The Unicode ranges of the bits of the fields ulUnicodeRange1–4 given by their first and last
+// characters, in the order of the first characters. The range of Non-Plane 0, which spans all the
+// characters beyond the Basic Multilingual Plane and overlaps the others, is given separately.
+pub const RANGES: [(u32, u32, u8); 168] = [
     (0x0000, 0x007f, 0),      // Basic Latin
     (0x0080, 0x00ff, 1),      // Latin-1 Supplement
     (0x0100, 0x017f, 2),      // Latin Extended-A
@@ -19,10 +20,10 @@ pub const RANGES: [(u32, u32, u8); 169] = [
     (0x0780, 0x07bf, 72),     // Thaana
     (0x07c0, 0x07ff, 14),     // NKo
     (0x0900, 0x097f, 15),     // Devanagari
-    (0x0980, 0x09ff, 16),     // Bengali
+    (0x0980, 0x09ff, 16),     // Bangla
     (0x0a00, 0x0a7f, 17),     // Gurmukhi
     (0x0a80, 0x0aff, 18),     // Gujarati
-    (0x0b00, 0x0b7f, 19),     // Oriya
+    (0x0b00, 0x0b7f, 19),     // Odia
     (0x0b80, 0x0bff, 20),     // Tamil
     (0x0c00, 0x0c7f, 21),     // Telugu
     (0x0c80, 0x0cff, 22),     // Kannada
@@ -122,7 +123,6 @@ pub const RANGES: [(u32, u32, u8); 169] = [
     (0xa930, 0xa95f, 117),    // Rejang
     (0xaa00, 0xaa5f, 118),    // Cham
     (0xac00, 0xd7af, 56),     // Hangul Syllables
-    (0xd800, 0xdfff, 57),     // Non-Plane 0 *
     (0xe000, 0xf8ff, 60),     // Private Use Area (plane 0)
     (0xf900, 0xfaff, 61),     // CJK Compatibility Ideographs
     (0xfb00, 0xfb4f, 62),     // Alphabetic Presentation Forms
@@ -172,7 +172,7 @@ pub const RANGES: [(u32, u32, u8); 169] = [
     (0x100000, 0x10fffd, 90), // Private Use (plane 16)
 ];
 
-// The bit indicating characters beyond the Basic Multilingual Plane.
+// The bit of the characters beyond the Basic Multilingual Plane.
 pub const NON_PLANE_0: u8 = 57;
 
 // The first bit that is reserved.

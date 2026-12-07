@@ -5,7 +5,7 @@
 pub mod embedding;
 pub mod selection;
 
-mod range;
+mod unicode;
 
 use crate::Result;
 use crate::tag::Tag;
@@ -212,18 +212,18 @@ impl Table {
         for character in characters {
             first = first.min(character);
             last = last.max(character);
-            let index = range::RANGES.partition_point(|(start, _, _)| *start <= character);
-            if let Some((_, end, bit)) = index.checked_sub(1).map(|index| range::RANGES[index])
+            let index = unicode::RANGES.partition_point(|(start, _, _)| *start <= character);
+            if let Some((_, end, bit)) = index.checked_sub(1).map(|index| unicode::RANGES[index])
                 && character <= end
             {
                 bits |= 1 << bit;
             }
             if (0x10000..0x110000).contains(&character) {
-                bits |= 1 << range::NON_PLANE_0;
+                bits |= 1 << unicode::NON_PLANE_0;
             }
         }
         // The bits beyond those of the ranges are reserved and kept.
-        let mask = bits | !((1u128 << range::RESERVED) - 1);
+        let mask = bits | !((1u128 << unicode::RESERVED) - 1);
         macro_rules! prune(
             ($table:ident) => ({
                 if first <= last {
