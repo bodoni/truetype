@@ -16,7 +16,7 @@ pub enum ID {
 }
 
 // Reference:
-// https://github.com/opentypejs/opentype.js/blob/c37fcdfbd89c1bd0aac1cecb2b287dfb7d00cee0/src/tables/name.js#L35-L155
+// https://developer.apple.com/fonts/TrueType-Reference-Manual/RM06/Chap6name.html
 choices! {
     /// A Macintosh language.
     pub enum Macintosh(u16) {
@@ -47,7 +47,7 @@ choices! {
         24 => Lithuanian("lt"), // Lithuanian
         25 => Polish("pl"), // Polish
         26 => Hungarian("hu"), // Hungarian
-        27 => Estonian("es"), // Estonian
+        27 => Estonian("et"), // Estonian
         28 => Latvian("lv"), // Latvian
         29 => Sami("se"), // Sami
         30 => Faroese("fo"), // Faroese
