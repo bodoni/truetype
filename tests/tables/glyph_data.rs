@@ -213,3 +213,98 @@ mod zen_loop {
         }
     }
 }
+
+mod remap {
+    use std::collections::BTreeSet;
+    use std::io::Cursor;
+
+    use truetype::GlyphID;
+    use truetype::glyph::Mapping;
+    use truetype::tables::glyph_data::{self, description};
+    use truetype::tables::{FontHeader, GlyphData, GlyphMapping, MaximumProfile};
+    use truetype::value::Read as ValueRead;
+    use truetype::walue::Read as WalueRead;
+
+    use crate::support::{Fixture, read, setup};
+
+    #[test]
+    fn bungee_color() {
+        check(Fixture::BungeeColor);
+    }
+
+    #[test]
+    fn open_sans() {
+        check(Fixture::OpenSans);
+    }
+
+    // Remap every seventh glyph together with the glyphs they are composed of and check that the
+    // glyphs kept stay the same apart from the identifiers of their components.
+    fn check(fixture: Fixture) {
+        let header = ok!(FontHeader::read(&mut setup(fixture, Some("head"))));
+        let profile = ok!(MaximumProfile::read(&mut setup(fixture, Some("maxp"))));
+        let loca = ok!(GlyphMapping::read(
+            &mut setup(fixture, Some("loca")),
+            (&header, &profile),
+        ));
+        let data = read(fixture, "glyf");
+        let table = ok!(GlyphData::read(&mut Cursor::new(&data), &loca));
+        let glyph_ids = (0..profile.glyph_count() as GlyphID)
+            .step_by(7)
+            .collect::<BTreeSet<_>>();
+        let closure = table.closure(&glyph_ids);
+        assert!(closure.len() > glyph_ids.len());
+        for mapping in [
+            Mapping::identity(closure.iter().copied()),
+            Mapping::consecutive(closure.iter().copied()),
+        ] {
+            let glyphs = ok!(glyph_data::split(&data, &loca));
+            let glyphs = ok!(glyph_data::remap(&glyphs, &mapping));
+            let (other_data, other_loca) = ok!(glyph_data::join(&header, glyphs));
+            let other = ok!(GlyphData::read(&mut Cursor::new(&other_data), &other_loca));
+            let kept = mapping
+                .iter()
+                .map(|(_, glyph_id)| glyph_id)
+                .collect::<BTreeSet<_>>();
+            assert_eq!(other.len(), *ok!(kept.last()) as usize + 1);
+            for (glyph_id, other_glyph_id) in mapping.iter() {
+                let mut expected = table[glyph_id as usize].clone();
+                if let Some(glyph) = expected.as_mut()
+                    && let description::Record::Composite(description) = &mut glyph.description
+                {
+                    for component in description.components.iter_mut() {
+                        component.glyph_id = ok!(mapping.get(component.glyph_id));
+                    }
+                }
+                assert_eq!(
+                    format!("{:?}", other[other_glyph_id as usize]),
+                    format!("{expected:?}"),
+                );
+            }
+            // The identifiers that no glyph is mapped to are empty.
+            for (glyph_id, glyph) in other.iter().enumerate() {
+                if !kept.contains(&(glyph_id as GlyphID)) {
+                    assert!(glyph.is_none());
+                }
+            }
+            let map = |glyph_ids: &BTreeSet<GlyphID>| {
+                glyph_ids
+                    .iter()
+                    .filter_map(|glyph_id| mapping.get(*glyph_id))
+                    .collect::<BTreeSet<_>>()
+            };
+            assert_eq!(other.closure(&map(&glyph_ids)), map(&closure));
+        }
+        // A composite glyph whose component is dropped cannot be remapped.
+        let composite = ok!(closure.difference(&glyph_ids).next().and_then(|component| {
+            closure.iter().copied().find(|glyph_id| {
+                table
+                    .closure(&BTreeSet::from([*glyph_id]))
+                    .contains(component)
+                    && glyph_id != component
+            })
+        }));
+        let mapping = Mapping::identity([composite]);
+        let glyphs = ok!(glyph_data::split(&data, &loca));
+        assert!(glyph_data::remap(&glyphs, &mapping).is_err());
+    }
+}
