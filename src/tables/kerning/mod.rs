@@ -10,6 +10,9 @@ use crate::Result;
 
 table! {
     /// A kerning table.
+    ///
+    /// Only the version of the OpenType specification is supported. The one of Apple, whose header
+    /// is wider, is rejected.
     pub struct Table { // KernHeader
         version: u16 = 0,  // version
         record_count: u16, // nTables

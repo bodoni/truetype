@@ -34,7 +34,7 @@ impl std::fmt::Debug for Tag {
     fn fmt(&self, formatter: &mut std::fmt::Formatter) -> std::fmt::Result {
         match self.as_str() {
             Some(value) => write!(formatter, "Tag({value})"),
-            _ => write!(formatter, "Tag(0x{:08X})", u32::from(*self)),
+            _ => write!(formatter, "Tag(0x{:08x})", u32::from(*self)),
         }
     }
 }

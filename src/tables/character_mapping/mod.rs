@@ -15,7 +15,7 @@ use crate::Result;
 
 table! {
     /// A character-to-glyph mapping.
-    pub struct Table { // Header
+    pub struct Table { // 'cmap' Header
         version: u16 = 0,     // version
         record_count: u16,    // numTables
         #[count(record_count)]

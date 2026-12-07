@@ -17,6 +17,7 @@ fn as_str() {
 fn debug() {
     assert_eq!(format!("{:?}", Tag(*b"true")), "Tag(true)");
     assert_eq!(format!("{:?}", Tag([0, 1, 0, 0])), "Tag(0x00010000)");
+    assert_eq!(format!("{:?}", Tag([0, 0, 0xab, 0xcd])), "Tag(0x0000abcd)");
 }
 
 #[test]

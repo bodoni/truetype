@@ -78,6 +78,13 @@ fn read() {
 }
 
 #[test]
+fn read_apple() {
+    // The header of the version of Apple has a 32-bit version and a 32-bit number of subtables.
+    let data = [0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00];
+    assert!(Kerning::read(&mut Cursor::new(&data[..])).is_err());
+}
+
+#[test]
 fn remap() {
     use truetype::glyph::{Mapping, Remap};
 

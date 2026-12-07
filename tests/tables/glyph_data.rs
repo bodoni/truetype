@@ -214,7 +214,8 @@ mod zen_loop {
     }
 }
 
-mod remap {
+#[test]
+fn remap() {
     use std::collections::BTreeSet;
     use std::io::Cursor;
 
@@ -227,19 +228,9 @@ mod remap {
 
     use crate::support::{Fixture, read, setup};
 
-    #[test]
-    fn bungee_color() {
-        check(Fixture::BungeeColor);
-    }
-
-    #[test]
-    fn open_sans() {
-        check(Fixture::OpenSans);
-    }
-
     // Remap every seventh glyph together with the glyphs they are composed of and check that the
     // glyphs kept stay the same apart from the identifiers of their components.
-    fn check(fixture: Fixture) {
+    for fixture in [Fixture::BungeeColor, Fixture::OpenSans] {
         let header = ok!(FontHeader::read(&mut setup(fixture, Some("head"))));
         let profile = ok!(MaximumProfile::read(&mut setup(fixture, Some("maxp"))));
         let loca = ok!(GlyphMapping::read(
