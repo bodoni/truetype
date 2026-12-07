@@ -20,24 +20,24 @@ use crate::Result;
 /// A naming table.
 #[derive(Clone, Debug)]
 pub enum Table {
-    /// Format 0.
-    Format0(Format0),
-    /// Format 1.
-    Format1(Format1),
+    /// Version 0.
+    Version0(Version0),
+    /// Version 1.
+    Version1(Version1),
 }
 
 table! {
     @read
-    /// A naming table in format 0.
-    pub struct Format0 { // Naming table version 0
-        format: u16,          // version
+    /// A naming table of version 0.
+    pub struct Version0 { // Naming table version 0
+        version: u16,         // version
         record_count: u16,    // count
-        offset: u16,          // storageOffset
+        storage_offset: u16,  // storageOffset
         #[count(record_count)]
         records: Vec<Record>, // nameRecord
 
         data: Vec<u8> |this, tape, position| {
-            tape.jump(position + this.offset as u64)?;
+            tape.jump(position + this.storage_offset as u64)?;
             tape.take_bytes(measure(&this.records))
         },
     }
@@ -45,11 +45,11 @@ table! {
 
 table! {
     @read
-    /// A naming table in format 1.
-    pub struct Format1 { // Naming table version 1
-        format: u16,                       // version
+    /// A naming table of version 1.
+    pub struct Version1 { // Naming table version 1
+        version: u16,                      // version
         record_count: u16,                 // count
-        offset: u16,                       // storageOffset
+        storage_offset: u16,               // storageOffset
         #[count(record_count)]
         records: Vec<Record>,              // nameRecord
         language_tag_count: u16,           // langTagCount
@@ -57,7 +57,7 @@ table! {
         language_tags: Vec<language::Tag>, // langTagRecord
 
         data: Vec<u8> |this, tape, position| {
-            tape.jump(position + this.offset as u64)?;
+            tape.jump(position + this.storage_offset as u64)?;
             tape.take_bytes(measure(&this.records))
         },
     }
@@ -91,8 +91,8 @@ impl Table {
         Item = ((PlatformID, EncodingID, LanguageID, NameID), Option<String>),
     > + '_ {
         let (records, data) = match self {
-            Self::Format0(table) => (&table.records, &table.data),
-            Self::Format1(table) => (&table.records, &table.data),
+            Self::Version0(table) => (&table.records, &table.data),
+            Self::Version1(table) => (&table.records, &table.data),
         };
         records.iter().map(move |record| {
             let offset = record.offset as usize;
@@ -184,18 +184,18 @@ impl Table {
             .collect::<Vec<_>>();
         let (records, language_tags, data) = pack(&records, &language_tags, &data)?;
         let table = if language_tags.is_empty() {
-            Self::Format0(Format0 {
-                format: 0,
+            Self::Version0(Version0 {
+                version: 0,
                 record_count: records.len() as _,
-                offset: (2 * (3 + records.len() * 6)) as _,
+                storage_offset: (2 * (3 + records.len() * 6)) as _,
                 records,
                 data,
             })
         } else {
-            Self::Format1(Format1 {
-                format: 1,
+            Self::Version1(Version1 {
+                version: 1,
                 record_count: records.len() as _,
-                offset: (2 * (3 + records.len() * 6 + 1 + language_tags.len() * 2)) as _,
+                storage_offset: (2 * (3 + records.len() * 6 + 1 + language_tags.len() * 2)) as _,
                 records,
                 language_tag_count: language_tags.len() as _,
                 language_tags,
@@ -208,8 +208,8 @@ impl Table {
     /// Iterate over the language tags.
     pub fn language_tags(&self) -> impl DoubleEndedIterator<Item = Option<String>> + '_ {
         let (records, data) = match self {
-            Self::Format0(table) => (&[][..], &table.data),
-            Self::Format1(table) => (&table.language_tags[..], &table.data),
+            Self::Version0(table) => (&[][..], &table.data),
+            Self::Version1(table) => (&table.language_tags[..], &table.data),
         };
         records.iter().map(|record| {
             let offset = record.offset as usize;
@@ -222,9 +222,9 @@ impl Table {
 impl crate::value::Read for Table {
     fn read<T: crate::tape::Read>(tape: &mut T) -> Result<Self> {
         Ok(match tape.peek::<u16>()? {
-            0 => Self::Format0(tape.take()?),
-            1 => Self::Format1(tape.take()?),
-            _ => raise!("found an unknown format of the naming table"),
+            0 => Self::Version0(tape.take()?),
+            1 => Self::Version1(tape.take()?),
+            _ => raise!("found an unknown version of the naming table"),
         })
     }
 }
@@ -232,17 +232,17 @@ impl crate::value::Read for Table {
 impl crate::value::Write for Table {
     fn write<T: crate::tape::Write>(&self, tape: &mut T) -> Result<()> {
         match self {
-            Self::Format0(value) => tape.give(value),
-            Self::Format1(value) => tape.give(value),
+            Self::Version0(value) => tape.give(value),
+            Self::Version1(value) => tape.give(value),
         }
     }
 }
 
-impl crate::value::Write for Format0 {
+impl crate::value::Write for Version0 {
     fn write<T: crate::tape::Write>(&self, tape: &mut T) -> Result<()> {
         // The count and the offsets are computed, and each string is stored once.
         let (records, _, data) = pack(&self.records, &[], &self.data)?;
-        tape.give(&self.format)?;
+        tape.give(&self.version)?;
         tape.give(&narrow(records.len())?)?;
         tape.give(&narrow(6 + 12 * records.len())?)?;
         for record in records.iter() {
@@ -252,11 +252,11 @@ impl crate::value::Write for Format0 {
     }
 }
 
-impl crate::value::Write for Format1 {
+impl crate::value::Write for Version1 {
     fn write<T: crate::tape::Write>(&self, tape: &mut T) -> Result<()> {
         // The counts and the offsets are computed, and each string is stored once.
         let (records, language_tags, data) = pack(&self.records, &self.language_tags, &self.data)?;
-        tape.give(&self.format)?;
+        tape.give(&self.version)?;
         tape.give(&narrow(records.len())?)?;
         tape.give(&narrow(
             6 + 12 * records.len() + 2 + 4 * language_tags.len(),

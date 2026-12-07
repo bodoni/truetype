@@ -80,7 +80,7 @@ mod open_sans {
         assert(&other);
         // Identical strings and strings within others are stored once.
         match (&one, &other) {
-            (Names::Format0(one), Names::Format0(other)) => {
+            (Names::Version0(one), Names::Version0(other)) => {
                 assert_eq!(one.data.len(), 1200);
                 assert_eq!(other.data.len(), 1071);
             }

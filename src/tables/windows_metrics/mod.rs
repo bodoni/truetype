@@ -60,8 +60,8 @@ table! {
         typographic_ascender: i16,         // sTypoAscender
         typographic_descender: i16,        // sTypoDescender
         typographic_line_gap: i16,         // sTypoLineGap
-        windows_ascender: u16,             // usWinAscent
-        windows_descender: u16,            // usWinDescent
+        windows_ascent: u16,               // usWinAscent
+        windows_descent: u16,              // usWinDescent
     }
 }
 
@@ -97,8 +97,8 @@ table! {
         typographic_ascender: i16,         // sTypoAscender
         typographic_descender: i16,        // sTypoDescender
         typographic_line_gap: i16,         // sTypoLineGap
-        windows_ascender: u16,             // usWinAscent
-        windows_descender: u16,            // usWinDescent
+        windows_ascent: u16,               // usWinAscent
+        windows_descent: u16,              // usWinDescent
         code_page_range1: u32,             // ulCodePageRange1
         code_page_range2: u32,             // ulCodePageRange2
     }
@@ -136,8 +136,8 @@ table! {
         typographic_ascender: i16,         // sTypoAscender
         typographic_descender: i16,        // sTypoDescender
         typographic_line_gap: i16,         // sTypoLineGap
-        windows_ascender: u16,             // usWinAscent
-        windows_descender: u16,            // usWinDescent
+        windows_ascent: u16,               // usWinAscent
+        windows_descent: u16,              // usWinDescent
         code_page_range1: u32,             // ulCodePageRange1
         code_page_range2: u32,             // ulCodePageRange2
         x_height: i16,                     // sxHeight
@@ -186,8 +186,8 @@ table! {
         typographic_ascender: i16,         // sTypoAscender
         typographic_descender: i16,        // sTypoDescender
         typographic_line_gap: i16,         // sTypoLineGap
-        windows_ascender: u16,             // usWinAscent
-        windows_descender: u16,            // usWinDescent
+        windows_ascent: u16,               // usWinAscent
+        windows_descent: u16,              // usWinDescent
         code_page_range1: u32,             // ulCodePageRange1
         code_page_range2: u32,             // ulCodePageRange2
         x_height: i16,                     // sxHeight

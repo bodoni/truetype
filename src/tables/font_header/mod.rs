@@ -32,7 +32,7 @@ table! {
         max_x: i16,                        // xMax
         max_y: i16,                        // yMax
         macintosh_flags: macintosh::Flags, // macStyle
-        lowest_ppem: u16,                  // lowestRecPPEM
+        lowest_pixels_per_em: u16,         // lowestRecPPEM
         direction_hint: i16,               // fontDirectionHint
         glyph_mapping_format: i16,         // indexToLocFormat
         glyph_data_format: i16,            // glyphDataFormat
