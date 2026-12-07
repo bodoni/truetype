@@ -18,3 +18,5 @@ flags!(@read pub struct Flags(u16));
 
 #[cfg(feature = "ignore-invalid-embedding-flags")]
 flags!(@read @lenient pub struct Flags(u16));
+
+flags!(@write pub struct Flags(u16));
