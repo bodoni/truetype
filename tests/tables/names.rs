@@ -156,7 +156,8 @@ mod open_sans {
             language_tags,
             &[
                 "en", "en", "en", "en", "en", "en", "en", "en", "en", "en", "en", "en", "en",
-                "en", "en", "en", "en", "en", "en", "en", "en", "en", "en", "en", "en", "en",
+                "en-US", "en-US", "en-US", "en-US", "en-US", "en-US", "en-US", "en-US", "en-US",
+                "en-US", "en-US", "en-US", "en-US",
             ],
         );
         assert_eq!(
