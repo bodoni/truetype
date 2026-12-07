@@ -1,6 +1,6 @@
 [package]
 name = "truetype"
-version = "0.54.4"
+version = "0.55.0"
 edition = "2024"
 license = "Apache-2.0 OR MIT"
 authors = [
