@@ -323,14 +323,20 @@ fn pack(
         if offsets.contains_key(value) {
             continue;
         }
-        let offset = match storage
-            .windows(value.len())
-            .position(|window| window == *value)
-        {
-            Some(offset) if !value.is_empty() => offset,
-            _ => {
-                storage.extend_from_slice(value);
-                storage.len() - value.len()
+        // An empty string is within any other and hence needs no storage. Searching for it is
+        // not possible, since a window cannot be empty.
+        let offset = if value.is_empty() {
+            0
+        } else {
+            match storage
+                .windows(value.len())
+                .position(|window| window == *value)
+            {
+                Some(offset) => offset,
+                _ => {
+                    storage.extend_from_slice(value);
+                    storage.len() - value.len()
+                }
             }
         };
         offsets.insert(value, narrow(offset)?);

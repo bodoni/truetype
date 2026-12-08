@@ -103,6 +103,54 @@ mod open_sans {
         );
     }
 
+    #[test]
+    fn write_empty() {
+        let one = ok!(Names::read(&mut setup!(OpenSans, "name")));
+
+        let records = one.iter().map(|(ids, value)| match ids.3 {
+            NameID::FontFamilyName => (ids, String::new()),
+            _ => (ids, ok!(value)),
+        });
+        let language_tags = one.language_tags().map(Option::unwrap);
+        let other = ok!(Names::from_records(
+            records,
+            language_tags,
+            &mut Default::default(),
+        ));
+
+        let mut cursor = Cursor::new(vec![]);
+        ok!(cursor.give(&other));
+        let other = ok!(Names::read(&mut Cursor::new(cursor.into_inner())));
+        let values = other
+            .iter()
+            .filter(|((_, _, _, name_id), _)| *name_id == NameID::FontFamilyName)
+            .map(|(_, value)| ok!(value))
+            .collect::<Vec<_>>();
+        assert_eq!(values, &["", ""]);
+        // Empty strings take no storage and point at its beginning.
+        match &other {
+            Names::Version0(other) => {
+                let records = other
+                    .records
+                    .iter()
+                    .filter(|record| record.size == 0)
+                    .map(|record| record.offset)
+                    .collect::<Vec<_>>();
+                assert_eq!(records, &[0, 0]);
+            }
+            _ => unreachable!(),
+        }
+        assert_eq!(
+            other
+                .iter()
+                .filter(|((_, _, _, name_id), _)| *name_id != NameID::FontFamilyName)
+                .collect::<Vec<_>>(),
+            one.iter()
+                .filter(|((_, _, _, name_id), _)| *name_id != NameID::FontFamilyName)
+                .collect::<Vec<_>>(),
+        );
+    }
+
     fn assert(table: &Names) {
         let records = table.iter().collect::<Vec<_>>();
         let name_ids = records
