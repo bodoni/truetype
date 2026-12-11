@@ -112,7 +112,7 @@ fn encoding_format6() {
     match &tables[1] {
         encoding::Record::Format6(table) => {
             assert!(table.first_code == 9);
-            assert!(table.entry_count == 247);
+            assert!(table.glyph_count == 247);
             assert!(table.glyph_ids.len() == 247);
         }
         _ => unreachable!(),

@@ -82,8 +82,8 @@ table! {
         size: u16,               // length
         language: u16,           // language
         first_code: u16,         // firstCode
-        entry_count: u16,        // entryCount
-        #[count(entry_count)]
+        glyph_count: u16,        // entryCount
+        #[count(glyph_count)]
         glyph_ids: Vec<GlyphID>, // glyphIdArray
     }
 }
@@ -345,12 +345,12 @@ impl Format4 {
 impl Format6 {
     /// Return the ranges of character codes.
     pub fn codes<T: From<u16>>(&self) -> Vec<(T, T)> {
-        if self.entry_count == 0 {
+        if self.glyph_count == 0 {
             return Default::default();
         }
         vec![(
             T::from(self.first_code),
-            T::from(self.first_code + self.entry_count - 1),
+            T::from(self.first_code + self.glyph_count - 1),
         )]
     }
 
