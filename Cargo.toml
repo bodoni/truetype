@@ -20,12 +20,12 @@ exclude = ["tests/fixtures/*"]
 bytewise = "0.8"
 
 [features]
-# See Ubuntu, Ubuntu Condensed, and Ubuntu Mono in Google Fonts.
+# See Ubuntu in Google Fonts.
 ignore-invalid-component-flags = []
 # See Bungee Color in Google Fonts.
 ignore-invalid-embedding-flags = []
 # See Englebert in Google Fonts.
 ignore-invalid-font-header-versions = []
-# See Gentium Book Basic in Google Fonts and CSSTest in Web Platform Tests.
+# See Gentium Book Basic in Google Fonts.
 ignore-invalid-language-ids = []
 ignore-invalid-name-records = []
